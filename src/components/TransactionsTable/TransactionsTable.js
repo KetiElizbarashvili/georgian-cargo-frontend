@@ -36,25 +36,32 @@ function TransactionsTable() {
 
   return (
     <>
+      <div className="gc-admin-page-header">
+        <div className="gc-admin-page-header__info">
+          <h1 className="gc-admin-page-header__title">Transactions</h1>
+          <p className="gc-admin-page-header__desc">All client payment records</p>
+        </div>
+      </div>
 
-      <h1>Transactions</h1>
-      <Row className={"mb-3"}>
-        <Col xs={6} md={4} lg={2}>
-          <label htmlFor="paymentFilter">Payment Status</label>
-          <select className={"form-control"} id="paymentFilter"
-            value={transactionsFilter.status}
-            onChange={({ target: { value } }) => { setTransactionsFilter({ ...transactionsFilter, status: value }) }}
-          >
-            <option value="PENDING">Pending</option>
-            <option value="PAID">Paid</option>
-            <option value="ALL">All</option>
-          </select>
-        </Col>
+      <div className="gc-admin-filter">
+        <Row className={"mb-0"}>
+          <Col xs={6} md={4} lg={2}>
+            <label htmlFor="paymentFilter">Payment Status</label>
+            <select className={"form-control"} id="paymentFilter"
+              value={transactionsFilter.status}
+              onChange={({ target: { value } }) => { setTransactionsFilter({ ...transactionsFilter, status: value }) }}
+            >
+              <option value="PENDING">Pending</option>
+              <option value="PAID">Paid</option>
+              <option value="ALL">All</option>
+            </select>
+          </Col>
 
-        <Col xs={4} className="d-flex align-items-end btn-group">
-          <Button variant={"primary"} block onClick={() => handleGetPayments()}>Filter</Button>
-        </Col>
-      </Row>
+          <Col xs={4} className="d-flex align-items-end btn-group">
+            <Button variant={"primary"} block onClick={() => handleGetPayments()}>Apply</Button>
+          </Col>
+        </Row>
+      </div>
       {transactions && (transactions?.length > 0 || transactions !== undefined) && (
         <div className="text-center">
           <nav aria-label="Page navigation" className="d-inline-block">

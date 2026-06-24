@@ -3,77 +3,106 @@ import { useEffect, useState } from "react";
 import clientCoupons from "requests/clientCoupons";
 import moment from "moment";
 import { Link } from "react-router-dom";
+import copy from "copy-to-clipboard";
+import { toast } from "react-toastify";
 
 const ClientCouponsTable = () => {
-    const [getClientCouponsReq] = useRequest(clientCoupons);
-    const [data, setData] = useState([]);
-    const [filter, setFilter] = useState({ start: 0, limit: 5 });
+  const [getClientCouponsReq] = useRequest(clientCoupons);
+  const [data, setData] = useState([]);
+  const [filter, setFilter] = useState({ start: 0, limit: 5 });
 
-    useEffect(() => {
-        getClientCouponsReq({ start: filter.start, limit: filter.limit })
-            .then((response) => {
-                setData(response.data.coupons);
-            });
-    }, [filter.start]);
-
-    const handleNext = () => {
-        setFilter({ ...filter, start: (parseInt(filter.start) + filter.limit) });
-    };
-
-    const handlePrev = () => {
-        let strt = parseInt(filter.start) < filter.limit ? 0 : parseInt(filter.start) - filter.limit;
-        setFilter({ ...filter, start: strt });
-    };
-
-
-    return (
-        <>
-
-
-            <div className="alert bg-warning"><i className="bi bi-info-circle me-1"></i>To use coupon, copy code and apply in <Link to="/dashboard/cargos">parcels page</Link>.</div>
-            {data && data.length > 0 && data.map((c, i) => (
-                <div className='ticket'>
-                    <div className='ticket-edge-top-left'></div>
-                    <div className='ticket-edge-top-right'></div>
-                    <div className='ticket-edge-bottom-left'></div>
-                    <div className='ticket-edge-bottom-right'></div>
-                    <div className='ticket-punches'></div>
-                    <div className='ticket-punches-right'></div>
-                    <div className='ticket-inner'>
-                        <div className='ticket-headline'>
-                            {c.code}
-                        </div>
-                        <div className='ticket-star'>
-                            <div className='fa fa-star-o'></div>
-                        </div>
-                        <div className='ticket-admit'>
-                            <span className='char'>Discount: {JSON.parse(c.metadata).percent}</span>
-                        </div>
-                        <div className='ticket-numbers'>COUPON</div>
-                        <div className='ticket-numbers second'>{
-                            moment(c.created_at).format(
-                                "D MMMM YYYY"
-                            )
-                        }</div>
-                    </div>
-                </div>
-            ))}
-            {data && (
-                <div className="text-center mb-2 mt-2">
-                    <nav aria-label="Page navigation" className="d-inline-block">
-                        <ul className="pagination">
-                            <li className={"page-item" + (filter.start == "0" ? " disabled" : "")}>
-                                <a className="page-link" onClick={handlePrev} aria-label="Previous">Prev</a>
-                            </li>
-                            <li className={"page-item" + ((data.length < 1 || data.length < filter.limit) ? " disabled" : "")}>
-                                <a className="page-link" onClick={handleNext} aria-label="Next">Next</a>
-                            </li>
-                        </ul>
-                    </nav>
-                </div>
-            )}
-        </>
+  useEffect(() => {
+    getClientCouponsReq({ start: filter.start, limit: filter.limit }).then(
+      (response) => setData(response?.data?.coupons ?? [])
     );
+  }, [filter.start]);
+
+  const handleNext = () =>
+    setFilter((f) => ({ ...f, start: f.start + f.limit }));
+
+  const handlePrev = () =>
+    setFilter((f) => ({ ...f, start: Math.max(0, f.start - f.limit) }));
+
+  const handleCopy = (code) => {
+    copy(code);
+    toast.success("Coupon code copied!");
+  };
+
+  return (
+    <div className="gc-dashboard-section">
+      <div className="gc-dashboard-section__header">
+        <h2 className="gc-dashboard-section__title">Your coupons</h2>
+        <p className="gc-dashboard-section__sub">
+          Copy a code and apply it on the{" "}
+          <Link to="/dashboard/cargos" className="gc-dashboard-section__link">
+            parcels page
+          </Link>
+          .
+        </p>
+      </div>
+
+      {data && data.length === 0 && (
+        <p className="gc-dashboard-section__empty">No coupons available.</p>
+      )}
+
+      {data && data.length > 0 && (
+        <div className="gc-coupon-list">
+          {data.map((c, i) => {
+            const percent = (() => {
+              try {
+                return JSON.parse(c.metadata).percent;
+              } catch {
+                return "—";
+              }
+            })();
+            return (
+              <div key={i} className="gc-coupon">
+                <div className="gc-coupon__left">
+                  <p className="gc-coupon__code">{c.code}</p>
+                  <p className="gc-coupon__discount">{percent} off</p>
+                  <p className="gc-coupon__date">
+                    Issued {moment(c.created_at).format("D MMMM YYYY")}
+                  </p>
+                </div>
+                <div className="gc-coupon__right">
+                  <button
+                    type="button"
+                    className="gc-btn-outline"
+                    onClick={() => handleCopy(c.code)}
+                    title="Copy code"
+                  >
+                    <i className="bi bi-clipboard" aria-hidden="true"></i>
+                    Copy
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {data && (
+        <div className="gc-table__pagination">
+          <button
+            type="button"
+            className="gc-btn-outline"
+            disabled={filter.start === 0}
+            onClick={handlePrev}
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            className="gc-btn-outline"
+            disabled={data.length < filter.limit}
+            onClick={handleNext}
+          >
+            Next
+          </button>
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default ClientCouponsTable;

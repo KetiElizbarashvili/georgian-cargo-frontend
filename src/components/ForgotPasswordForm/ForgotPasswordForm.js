@@ -1,87 +1,61 @@
-import React, { useState, useContext } from "react";
-import { ValidatedInput } from "utils";
+import React, { useState } from "react";
 import useRequest from "hooks/useRequest";
-import useValidation from "hooks/useValidation";
-import SpinnerButton from "utils/SpinnerButton";
 import forgotPassword from "requests/forgotPassword.js";
-import { AuthContext } from "context";
-// import { usernameLoginFormValidations } from "./UsernameLoginFormValidations";
 import { history } from "components/History";
 import { toast } from "react-toastify";
+import { Spinner } from "react-bootstrap";
+import { Link } from "react-router-dom";
 
-const ForgotPasswordForm = ({ admin }) => {
-  const [email, setEmail] = useState({ email: "" });
-  const [submit, isLoggingIn] = useRequest(forgotPassword);
-  // const { errors, validate, addErrors } = useValidation(
-  //   usernameLoginFormValidations
-  // );
-  const { auth, setAuth } = useContext(AuthContext);
-  const onChangeHandler = ({ target: { name, value } }) => {
-    const newEmail = { ...email, [name]: value };
-    setEmail(newEmail);
-    // validate(newUser, name).catch((e) => {});
-  };
-  //
-  const OnSubmitHandler = (e) => {
+const ForgotPasswordForm = () => {
+  const [email, setEmail] = useState("");
+  const [submit, isSubmitting] = useRequest(forgotPassword);
+
+  const onSubmit = (e) => {
     e.preventDefault();
-    submit({ ...email, remember_token: true })
-      .then((response) => {
-        toast.success(
-          "If we have email in the database, we will send you link"
-        );
+    if (!email) return;
+    submit({ email, remember_token: true })
+      .then(() => {
+        toast.success("If we have this email on file, you will receive a reset link shortly.");
         history.push("/home");
-        //window.location.reload();
       })
-      .catch((e) => {
-        console.log(e);
-        // if (e.response.status === 401) {
-        //   const errors = {
-        //     email: "Invalid email/password",
-        //     password: "Invalid email/password",
-        //   };
-        //   addErrors(errors);
-        // }
-      });
-    // validate(user)
-    //   .then((r) => {})
-    //   .catch((e) => {});
+      .catch(() => {});
   };
 
   return (
-    <div className="container container card mt-lg-4 mt-xl-10 mt-xxl-10">
+    <div className="gc-auth-form">
+      <div className="gc-auth-form__brand">
+        <img src="/logo2.png" alt="Georgian Cargo" className="gc-auth-form__logo" width="140" height="44" />
+        <p className="gc-auth-form__eyebrow">Password recovery</p>
+        <h2 className="gc-auth-form__title">Forgot password?</h2>
+        <p className="gc-auth-form__subtitle">
+          Enter your email address and we&apos;ll send you a reset link.
+        </p>
+      </div>
 
-      <form className="js-validate m-5" onSubmit={OnSubmitHandler}>
-        <div className="mb-5 mb-md-7">
-          <h1 className="h2">Enter your email address</h1>
-        </div>
-
-        <div className="js-form-message form-group">
-          <ValidatedInput
-            label="Email"
+      <form onSubmit={onSubmit}>
+        <div className="gc-auth-form__field">
+          <label className="gc-auth-form__label" htmlFor="forgotEmail">Email address</label>
+          <input
             type="email"
+            id="forgotEmail"
             name="email"
-            className="form-control"
-            value={email.email}
-            placeholder="Email"
-            required={true}
-            onChange={onChangeHandler}
+            value={email}
+            placeholder="you@example.com"
+            className="gc-auth-form__input"
+            required
+            onChange={(e) => setEmail(e.target.value)}
           />
         </div>
 
-        <div className="row align-items-center mb-5">
-          <div className="col-sm-6 mb-3 mb-sm-0"></div>
-
-          <div className="col-sm-6 text-sm-end mt-2">
-            <SpinnerButton
-              type="submit"
-              loading={isLoggingIn}
-              className="btn btn-secondary transition-3d-hover"
-            >
-              Send
-            </SpinnerButton>
-          </div>
-        </div>
+        <button type="submit" className="gc-auth-form__submit" disabled={isSubmitting}>
+          {isSubmitting ? <Spinner animation="border" size="sm" /> : "Send reset link"}
+        </button>
       </form>
+
+      <p className="gc-auth-form__footer">
+        Remembered it?{" "}
+        <Link to="/home/login" className="gc-auth-form__link">Sign in</Link>
+      </p>
     </div>
   );
 };

@@ -270,7 +270,15 @@ function Client() {
   require("./clients.css");
   return (
     <>
-      <Row className={"mb-2 mt-4 border-bottom pb-2"}>
+      <div className="gc-admin-page-header">
+        <div className="gc-admin-page-header__info">
+          <h1 className="gc-admin-page-header__title">Clients</h1>
+          <p className="gc-admin-page-header__desc">All registered and guest customers</p>
+        </div>
+      </div>
+
+      <div className="gc-admin-filter">
+      <Row className={"mb-0"}>
         <Col xs={6} md={4} lg={2}>
           <label htmlFor="dateFrom">Date from:</label>
           <input type={"date"} id="datefrom" className={"form-control"} value={filter.datefrom} onChange={({ target: { value } }) => { updateFilter({ key: 'datefrom', value }) }} />
@@ -297,13 +305,14 @@ function Client() {
         <Col xs={4} className="">
           <label>&nbsp;</label>
           <ButtonGroup className={"d-flex"}>
-            <Button variant={"primary"} block onClick={handleFilter}>Filter</Button>
+            <Button variant={"primary"} block onClick={handleFilter}>Apply</Button>
             {(JSON.stringify(initFilter) !== JSON.stringify(filter)) &&
               <Button variant={"danger"} onClick={resetFilter}>&times;</Button>
             }
           </ButtonGroup>
         </Col>
       </Row>
+      </div>
       {loading && (
         <>
           <style>{`

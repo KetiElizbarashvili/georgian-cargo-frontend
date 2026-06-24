@@ -98,10 +98,17 @@ function ManagePage() {
           <hr />
         </>
       )}
-      <Row>
-        <Col><h1>Manage routes</h1></Col>
-        <Col className="text-end"><Button type="button" variant="success" onClick={() => history.push(`/manage/routes/create`)}>Add route</Button></Col>
-      </Row>
+      <div className="gc-admin-page-header">
+        <div className="gc-admin-page-header__info">
+          <h1 className="gc-admin-page-header__title">Routes</h1>
+          <p className="gc-admin-page-header__desc">Manage shipping routes and pricing</p>
+        </div>
+        <div className="gc-admin-page-header__actions">
+          <Button type="button" variant="success" onClick={() => history.push(`/manage/routes/create`)}>
+            <i className="bi bi-plus-lg me-1" aria-hidden="true"></i>Add route
+          </Button>
+        </div>
+      </div>
       <Table responsive="sm" striped bordered hover>
         <thead>
           <tr>

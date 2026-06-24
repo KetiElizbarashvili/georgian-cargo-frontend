@@ -1,15 +1,10 @@
 import React, { useState, useContext, useEffect } from 'react';
 
-import { EmailSignupForm } from "components/EmailSignupForm";
 import { ClientFooter } from "components/Footer";
-import ItemsTable from "components/ItemsTable/ItemsTable";
-import TransactionsTable from "components/TransactionsTable/TransactionsTable";
 import { testimonials } from "utils";
 import SlickSlider from "react-slick";
 import PublicTrackingModal from "./PublicTrackingModal";
-import Collapse from 'react-bootstrap/Collapse';
 import { Link, useLocation, useHistory, useRouteMatch } from "react-router-dom";
-import clientAddress from "requests/clientAddress";
 import useRequest from "hooks/useRequest";
 import { AuthContext } from "context";
 import * as d3 from 'd3';
@@ -17,12 +12,11 @@ import * as topojson from "topojson";
 import axios from 'axios';
 import { useCookies } from "react-cookie";
 import moment from "moment";
-import getRoutes from "requests/getRoutes"
+import getRoutes from "requests/getRoutes";
 import getRoutePairs from "requests/getRoutePairs";
-import countryListAllIsoData from 'utils/CountryList'
+import countryListAllIsoData from 'utils/CountryList';
 import Steps from "components/BookCourier/Steps";
 import { PublicPriceCalculator } from 'components/PublicPriceCalculator';
-import { Modal, Button } from "react-bootstrap";
 import { toast } from "react-toastify";
 
 const toastOptions = {
@@ -38,12 +32,9 @@ const HomePage = () => {
 
   return (
     <>
-      <main id="content" role="main" className="bg-light gc-landing" style={{ minWidth: "308px" }}>
+      <main id="content" role="main" className="gc-landing">
         <div className="py-2 pt-11">
           <Hero />
-        </div>
-        <div className="space-1">
-          <Features />
         </div>
         <div className="space-2">
           <Testimonials />
@@ -51,38 +42,29 @@ const HomePage = () => {
         <div className="space-1">
           <Stats />
         </div>
-        <div className="space-2">
-          <Articles />
-        </div>
-        {(window.location.pathname !== '/home/register' && window.location.pathname !== '/home/login') && (
-          <Modal
-            show={loyaltyModalShow}
-            centered
-            onHide={closeModal}
-            size="lg"
-            aria-labelledby="referral-program-modal-title"
-            dialogClassName="gc-referral-modal"
-          >
-            <Modal.Header closeButton className="border-0 pb-0">
-              <Modal.Title id="referral-program-modal-title" className="gc-referral-modal__title">
-                Referral Program
-              </Modal.Title>
-            </Modal.Header>
-            <Modal.Body className="pt-2">
+        {loyaltyModalShow &&
+          window.location.pathname !== '/home/register' &&
+          window.location.pathname !== '/home/login' && (
+          <div className="gc-referral-modal__backdrop" role="dialog" aria-modal="true" aria-labelledby="referral-program-modal-title">
+            <div className="gc-referral-modal">
+              <button className="gc-referral-modal__close" onClick={closeModal} aria-label="Close">
+                <i className="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+              <p className="gc-referral-modal__title" id="referral-program-modal-title">Referral Program</p>
               <div className="gc-referral-modal__content">
                 <div className="gc-referral-modal__visual">
                   <img
                     className="gc-referral-modal__image"
                     src="/images/undraw_gift_re_qr17.svg"
-                    width="300"
-                    height="300"
+                    width="240"
+                    height="240"
                     alt="Referral gift illustration"
                   />
                 </div>
                 <div className="gc-referral-modal__copy">
                   <p className="gc-referral-modal__eyebrow">New</p>
-                  <h4 className="mb-3">Earn points and save on future deliveries</h4>
-                  <p className="mb-3">
+                  <h4>Earn points and save on future deliveries</h4>
+                  <p>
                     Invite friends, collect referral points, and convert those points into coupons you can apply to your parcels.
                   </p>
                   <ul className="gc-referral-modal__benefits">
@@ -90,21 +72,18 @@ const HomePage = () => {
                     <li>Receive points when invited users register</li>
                     <li>Redeem points for parcel discounts</li>
                   </ul>
-                  <small className="text-muted">
-                    You can manage everything from your Loyalty page in profile.
-                  </small>
                 </div>
               </div>
-            </Modal.Body>
-            <Modal.Footer className="gc-referral-modal__footer border-0 pt-0">
-              <Button variant="outline-secondary" onClick={closeModal}>
-                Maybe later
-              </Button>
-              <Button as={Link} to="/dashboard/loyalty" variant="primary" onClick={closeModal}>
-                Open Loyalty
-              </Button>
-            </Modal.Footer>
-          </Modal>
+              <div className="gc-referral-modal__footer">
+                <button className="gc-referral-modal__btn gc-referral-modal__btn--secondary" onClick={closeModal}>
+                  Maybe later
+                </button>
+                <Link to="/dashboard/loyalty" className="gc-referral-modal__btn gc-referral-modal__btn--primary" onClick={closeModal}>
+                  Open Loyalty
+                </Link>
+              </div>
+            </div>
+          </div>
         )}
 
       </main>
@@ -131,12 +110,22 @@ const ShipmentCard = ({ icon, name, from, price }) => (
   </article>
 );
 
+const track = (name) => {
+  if (typeof window !== "undefined") {
+    window.__rc = window.__rc || {};
+    window.__rc[name] = (window.__rc[name] || 0) + 1;
+    if (window.__rc[name] > 15) {
+      console.error(`LOOP: ${name} rendered ${window.__rc[name]} times`, new Error().stack);
+    }
+  }
+};
+
 const Hero = () => {
+  track("Hero");
   const match = useRouteMatch();
   const { auth, setAuth } = useContext(AuthContext);
   const [windowWidth, setWindowWidth] = useState(0);
   const [showChooseSourceCountryModal, setShowChooseSourceCountryModal] = useState(false);
-  const [getClientAddress] = useRequest(clientAddress);
   const [ipData, setIpData] = useState('');
   const { hash } = useLocation();
   const [cookies, setCookie] = useCookies(['originCountry']);
@@ -148,16 +137,28 @@ const Hero = () => {
   const [routePairs, setRoutePairs] = useState([]);
   const history = useHistory();
 
+  useEffect(() => {
+    if (hash === "#booking") {
+      history.replace("/book");
+    }
+    if (hash === "#tracking") {
+      history.replace("/track");
+    }
+  }, [hash, history]);
+
   const handleResize = () => {
     setWindowWidth(window.innerWidth);
   };
   useEffect(() => {
-    if (auth.user) {
-      setSourceCountry(cookies.sourceCountry ?? cookies.originCountry);
+    if (auth.isLoggedIn && auth.sourceCountry) {
+      setSourceCountry(auth.sourceCountry);
+    } else if (cookies.originCountry) {
+      setSourceCountry(cookies.originCountry);
     }
     setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize, false);
-  }, [auth.user]);
+    return () => window.removeEventListener("resize", handleResize, false);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openChooseSourceCountryModal = () => {
     setShowChooseSourceCountryModal(true);
@@ -206,11 +207,6 @@ const Hero = () => {
   };
 
 
-  const css = `
-  .collapsing {
-    transition: none !important;
-  }
-`
   useEffect(() => {
     if (cookies.originCountry === undefined) {
       getData();
@@ -528,8 +524,6 @@ const Hero = () => {
 
   return (
     <div className="container">
-      <style>{css}</style>
-
       <div className="border-bottom">
         <div className="w-lg-100 text-center mx-lg-auto">
 
@@ -544,16 +538,15 @@ const Hero = () => {
 
               <p className="gc-hero__sub">Fast, reliable cargo delivery from Europe &amp; beyond.</p>
 
-              {/* Tracking */}
-              <Collapse in={hash === '#tracking' || (match.params.tracking && !match.params.tracking.match(/^[a-z]+$/))}>
-                <div id="tracking-colapse" className="mb-4">
+              {/* Tracking — shown when a tracking number is in the URL */}
+              {(match.params.tracking && !match.params.tracking.match(/^[a-z]+$/)) && (
+                <div className="mb-4">
                   <PublicTrackingModal />
                 </div>
-              </Collapse>
+              )}
 
               {/* Booking bar */}
-              <Collapse in={hash === '#booking' || hash === ''}>
-                <div id="booking-colapse" className="mb-4">
+              <div className="mb-4">
                   {auth?.isLoggedIn === true && (auth?.sourceCountry === '' || auth?.sourceCountry === 'null') && (
                     <small className='text-danger d-block w-100 text-start mb-2'>
                       Please <Link to={"/dashboard/address"} className="text-danger fw-bold">enter</Link> your address in dashboard.
@@ -605,8 +598,7 @@ const Hero = () => {
                       <i className="bi bi-search me-2"></i>Book Now
                     </button>
                   </div>
-                </div>
-              </Collapse>
+              </div>
 
               {/* App store buttons */}
               <div className="gc-appstore-btns">
@@ -867,98 +859,7 @@ const Hero = () => {
 
           <hr className='mt-8 mb-8' />
 
-          <section className="gc-popular-shipments" aria-labelledby="gc-popular-shipments-title">
-            <div className="gc-popular-shipments__head">
-              <p className="gc-popular-shipments__eyebrow">Trending</p>
-              <h2 id="gc-popular-shipments-title" className="gc-popular-shipments__title">Popular Shipments</h2>
-              <p className="gc-popular-shipments__subtitle">Example prices of what others have sent with us</p>
-            </div>
-
-            <div className="gc-popular-shipments__body">
-              {/* Tab pills */}
-              <ul className="gc-popular-shipments__tabs nav nav-pills" id="myTab" role="tablist">
-                {[
-                  { id: "hoit", label: "Household Items", icon: "bi-house-door" },
-                  { id: "spoequ", label: "Sports Equipment", icon: "bi-bicycle" },
-                  { id: "furni", label: "Furniture", icon: "bi-lamp" },
-                  { id: "elect", label: "Electronics", icon: "bi-cpu" },
-                ].map(({ id, label, icon }, i) => (
-                  <li className="nav-item" key={id} role="presentation">
-                    <button
-                      className={`gc-popular-shipments__tab-btn${i === 0 ? " active" : ""}`}
-                      id={`${id}-tab`}
-                      data-bs-toggle="tab"
-                      data-bs-target={`#${id}`}
-                      type="button"
-                      role="tab"
-                      aria-controls={id}
-                      aria-selected={i === 0}
-                    >
-                      <i className={`bi ${icon}`} aria-hidden="true"></i>
-                      <span>{label}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Tab panels */}
-              <div className="tab-content gc-popular-shipments__panels" id="myTabContent">
-
-                {/* Household */}
-                <div className="tab-pane fade show active" id="hoit" role="tabpanel" aria-labelledby="hoit-tab">
-                  <div className="gc-shipment-grid">
-                    {[
-                      { icon: "fas fa-tv", name: "Television", from: "United Kingdom", price: "£40.16" },
-                      { icon: "fas fa-door-closed", name: "Smeg Fridge", from: "Ireland", price: "£187.22" },
-                      { icon: "fas fa-guitar", name: "Guitar", from: "United Kingdom", price: "£55.55" },
-                    ].map((item) => (
-                      <ShipmentCard key={item.name} {...item} />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Sports */}
-                <div className="tab-pane fade" id="spoequ" role="tabpanel" aria-labelledby="spoequ-tab">
-                  <div className="gc-shipment-grid">
-                    {[
-                      { icon: "fas fa-bicycle", name: "Electric Scooter", from: "United Kingdom", price: "£52.98" },
-                      { icon: "fas fa-bicycle", name: "Bike", from: "Ireland", price: "£143.96" },
-                      { icon: "fas fa-running", name: "Treadmill", from: "United Kingdom", price: "£55.55" },
-                    ].map((item) => (
-                      <ShipmentCard key={item.name} {...item} />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Furniture */}
-                <div className="tab-pane fade" id="furni" role="tabpanel" aria-labelledby="furni-tab">
-                  <div className="gc-shipment-grid">
-                    {[
-                      { icon: "fas fa-chair", name: "Small Furniture", from: "United Kingdom", price: "£31.62" },
-                      { icon: "fas fa-couch", name: "Table", from: "Ireland", price: "£399.14" },
-                      { icon: "fas fa-desktop", name: "Desktop Monitor", from: "United Kingdom", price: "£5.85" },
-                    ].map((item) => (
-                      <ShipmentCard key={item.name} {...item} />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Electronics */}
-                <div className="tab-pane fade" id="elect" role="tabpanel" aria-labelledby="elect-tab">
-                  <div className="gc-shipment-grid">
-                    {[
-                      { icon: "fas fa-tv", name: "Projector", from: "United Kingdom", price: "£46.15" },
-                      { icon: "fas fa-laptop", name: "Laptop", from: "Ireland", price: "£35.89" },
-                      { icon: "fas fa-mobile-alt", name: "Mobile Phone", from: "United Kingdom", price: "£23.92" },
-                    ].map((item) => (
-                      <ShipmentCard key={item.name} {...item} />
-                    ))}
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </section>
+          <PopularShipments />
           <hr className='mt-8 mb-8' />
           {allRoutesData && (
             <>
@@ -992,7 +893,91 @@ const Hero = () => {
 
   );
 };
-const Features = () => {
+const PopularShipments = () => {
+  const TABS = [
+    {
+      id: "hoit",
+      label: "Household Items",
+      icon: "bi-house-door",
+      items: [
+        { icon: "bi bi-tv", name: "Television", from: "United Kingdom", price: "£40.16" },
+        { icon: "bi bi-door-closed", name: "Smeg Fridge", from: "Ireland", price: "£187.22" },
+        { icon: "bi bi-music-note-beamed", name: "Guitar", from: "United Kingdom", price: "£55.55" },
+      ],
+    },
+    {
+      id: "spoequ",
+      label: "Sports Equipment",
+      icon: "bi-bicycle",
+      items: [
+        { icon: "bi bi-lightning-charge", name: "Electric Scooter", from: "United Kingdom", price: "£52.98" },
+        { icon: "bi bi-bicycle", name: "Bike", from: "Ireland", price: "£143.96" },
+        { icon: "bi bi-activity", name: "Treadmill", from: "United Kingdom", price: "£55.55" },
+      ],
+    },
+    {
+      id: "furni",
+      label: "Furniture",
+      icon: "bi-lamp",
+      items: [
+        { icon: "bi bi-box-seam", name: "Small Furniture", from: "United Kingdom", price: "£31.62" },
+        { icon: "bi bi-grid-1x2", name: "Table", from: "Ireland", price: "£399.14" },
+        { icon: "bi bi-display", name: "Desktop Monitor", from: "United Kingdom", price: "£5.85" },
+      ],
+    },
+    {
+      id: "elect",
+      label: "Electronics",
+      icon: "bi-cpu",
+      items: [
+        { icon: "bi bi-projector", name: "Projector", from: "United Kingdom", price: "£46.15" },
+        { icon: "bi bi-laptop", name: "Laptop", from: "Ireland", price: "£35.89" },
+        { icon: "bi bi-phone", name: "Mobile Phone", from: "United Kingdom", price: "£23.92" },
+      ],
+    },
+  ];
+
+  const [activeTab, setActiveTab] = useState(TABS[0].id);
+  const activeItems = TABS.find(t => t.id === activeTab)?.items ?? [];
+
+  return (
+    <section className="gc-popular-shipments" aria-labelledby="gc-popular-shipments-title">
+      <div className="gc-popular-shipments__head">
+        <p className="gc-popular-shipments__eyebrow">Trending</p>
+        <h2 id="gc-popular-shipments-title" className="gc-popular-shipments__title">Popular Shipments</h2>
+        <p className="gc-popular-shipments__subtitle">Example prices of what others have sent with us</p>
+      </div>
+      <div className="gc-popular-shipments__body">
+        <ul className="gc-popular-shipments__tabs" role="tablist">
+          {TABS.map(({ id, label, icon }) => (
+            <li key={id} role="presentation">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === id}
+                aria-controls={`panel-${id}`}
+                className={`gc-popular-shipments__tab-btn${activeTab === id ? " active" : ""}`}
+                onClick={() => setActiveTab(id)}
+              >
+                <i className={`bi ${icon}`} aria-hidden="true"></i>
+                <span>{label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="gc-popular-shipments__panels">
+          <div id={`panel-${activeTab}`} role="tabpanel" className="gc-shipment-grid">
+            {activeItems.map((item) => (
+              <ShipmentCard key={item.name} {...item} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const _Features = () => {
   return (
     <></>
     // <div className="container">

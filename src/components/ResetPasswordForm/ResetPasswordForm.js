@@ -2,32 +2,30 @@ import React, { useState, useContext } from "react";
 import { ValidatedInput } from "utils";
 import useRequest from "hooks/useRequest";
 import useValidation from "hooks/useValidation";
-import SpinnerButton from "utils/SpinnerButton";
 import { AuthContext } from "context";
 import { ResetPasswordFormValidations } from "./ResetPasswordFormValidations.js";
 import { history } from "components/History";
 import { changePassword } from "../../requests/changePassword.js";
 import { toast } from "react-toastify";
+import { Spinner } from "react-bootstrap";
 
 const ResetPasswordForm = (props) => {
   const [reseting, setReseting] = useState(false);
   const token = props.token;
   const [user, setUser] = useState({ newPassword: "", confirmPassword: "" });
   const [reset] = useRequest(changePassword);
-  const { errors, validate, addErrors } = useValidation(
-    ResetPasswordFormValidations
-  );
-  const { auth, setAuth } = useContext(AuthContext);
+  const { errors, validate } = useValidation(ResetPasswordFormValidations);
+  const { setAuth } = useContext(AuthContext);
+  const [showPassword, setShowPassword] = useState(false);
+
   const onChangeHandler = ({ target: { name, value } }) => {
     const newUser = { ...user, [name]: value };
     setUser(newUser);
-    validate(newUser, name).catch((e) => {
-      // console.log(e);
-    });
+    validate(newUser, name).catch(() => {});
   };
+
   const OnSubmitHandler = (e) => {
     e.preventDefault();
-    //setUser({ ...user, token: token });
 
     const newUser = {};
     newUser.password = user.newPassword;
@@ -35,7 +33,7 @@ const ResetPasswordForm = (props) => {
     newUser.token = token;
 
     validate(user)
-      .then((r) => {
+      .then(() => {
         setReseting(true);
         reset(newUser)
           .then((response) => {
@@ -45,76 +43,89 @@ const ResetPasswordForm = (props) => {
                 isLoggedIn: true,
                 accountType: "CLIENT",
                 staff: response.data.staff,
-                sourceCountry: response.data.staff.sourceCountry ?? ''
+                sourceCountry: response.data.staff.sourceCountry ?? "",
               });
               toast.success("your password has succesfully changed!");
-            }
-            else {
+            } else {
               toast.error("Error has occured!");
             }
-            //window.location.reload();
             setReseting(false);
-          }).then(() => {
+          })
+          .then(() => {
             history.push("/dashboard/cargos");
           })
-          .catch((e) => {
-            console.log(e);
-            // if (e.response.status === 401) {
-            //   const errors = {
-            //     email: "Invalid email/password",
-            //     password: "Invalid email/password",
-            //   };
-            //   addErrors(errors);
-            // }
+          .catch(() => {
+            setReseting(false);
           });
       })
-      .catch((e) => {
-        console.log(e);
-      });
+      .catch(() => {});
   };
 
+  const inputClass = (field) =>
+    `gc-auth-form__input${errors[field] ? " gc-auth-form__input--error" : ""}`;
+
   return (
-    <form className="js-validate m-5 mt-lg-4" onSubmit={OnSubmitHandler}>
-      <div className="js-form-message form-group mb-3">
-        <ValidatedInput
-          label="New Password"
-          type="password" //password
-          name="newPassword"
-          className="form-control"
-          value={user.newPassword}
-          placeholder="********"
-          error={errors.newPassword}
-          onChange={onChangeHandler}
-        />
+    <form className="gc-auth-form" onSubmit={OnSubmitHandler}>
+      <div className="gc-auth-form__brand">
+        <img src="/logo2.png" alt="Georgian Cargo" className="gc-auth-form__logo" width="140" height="44" />
+        <p className="gc-auth-form__eyebrow">Account recovery</p>
+        <h2 className="gc-auth-form__title">Reset password</h2>
+        <p className="gc-auth-form__subtitle">Choose a new password for your account.</p>
       </div>
 
-      <div className="js-form-message form-group mb-3">
-        <ValidatedInput
-          label="Confirm Password"
-          type="password" //password
-          name="confirmPassword"
-          className="form-control"
-          value={user.confirmPassword}
-          id="signinSrPassword"
-          placeholder="********"
-          error={errors.confirmPassword}
-          onChange={onChangeHandler}
-        />
-      </div>
-
-      <div className="row align-items-center mb-5">
-        <div className="col-sm-6 mb-3 mb-sm-0"></div>
-
-        <div className="col-sm-6 text-sm-end mt-2">
-          <SpinnerButton
-            type="submit"
-            loading={reseting}
-            className="btn btn-secondary transition-3d-hover"
+      <div className="gc-auth-form__field">
+        <label className="gc-auth-form__label" htmlFor="newPassword">New password</label>
+        <div className="gc-auth-form__password-wrap">
+          <ValidatedInput
+            type={showPassword ? "text" : "password"}
+            name="newPassword"
+            id="newPassword"
+            className={inputClass("newPassword")}
+            value={user.newPassword}
+            placeholder="Enter new password"
+            onChange={onChangeHandler}
+          />
+          <button
+            type="button"
+            className="gc-auth-form__toggle"
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
           >
-            Reset
-          </SpinnerButton>
+            <i className={`bi ${showPassword ? "bi-eye" : "bi-eye-slash"}`}></i>
+          </button>
         </div>
+        {errors.newPassword && <span className="gc-auth-form__error">{errors.newPassword}</span>}
       </div>
+
+      <div className="gc-auth-form__field">
+        <label className="gc-auth-form__label" htmlFor="confirmPassword">Confirm password</label>
+        <div className="gc-auth-form__password-wrap">
+          <ValidatedInput
+            type={showPassword ? "text" : "password"}
+            name="confirmPassword"
+            id="confirmPassword"
+            className={inputClass("confirmPassword")}
+            value={user.confirmPassword}
+            placeholder="Repeat new password"
+            onChange={onChangeHandler}
+          />
+          <button
+            type="button"
+            className="gc-auth-form__toggle"
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            <i className={`bi ${showPassword ? "bi-eye" : "bi-eye-slash"}`}></i>
+          </button>
+        </div>
+        {errors.confirmPassword && (
+          <span className="gc-auth-form__error">{errors.confirmPassword}</span>
+        )}
+      </div>
+
+      <button type="submit" className="gc-auth-form__submit" disabled={reseting}>
+        {reseting ? <Spinner animation="border" size="sm" /> : "Reset password"}
+      </button>
     </form>
   );
 };

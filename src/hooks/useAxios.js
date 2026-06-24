@@ -1,41 +1,27 @@
-import { useContext, useState, useEffect } from "react";
+import { useContext, useRef } from "react";
 import Axios from "axios";
 import { AuthContext } from "context";
 
 export default function useAxios() {
   const { auth } = useContext(AuthContext);
-  const { accessToken } = { ...auth };
-
-  // const baseURL = "https://api.georgiancargo.co.uk";
-  // http://stg.georgiancargo.co.uk/home
-  // http://stg.api.georgiancargo.co.uk/home
-  // const baseURL = "https://api.georgiancargo.co.uk";
-  // const baseURL = "http://localhost";
+  const accessToken = auth?.accessToken ?? null;
   const baseURL = process.env.REACT_APP_API;
 
-  const defaultAxios = Axios.create({
-    baseURL,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+  // Keep a stable axios instance — recreate only when accessToken changes.
+  const instanceRef = useRef(null);
+  const tokenRef = useRef(undefined);
 
-  const [axios, setAxios] = useState({ instance: defaultAxios });
-  useEffect(() => {
-    setAxios({
-      instance: Axios.create({
-        baseURL,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-      }),
+  if (instanceRef.current === null || tokenRef.current !== accessToken) {
+    tokenRef.current = accessToken;
+    instanceRef.current = Axios.create({
+      baseURL,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
     });
-    // eslint-disable-next-line
-  }, [accessToken]);
+  }
 
-  return axios.instance;
+  return instanceRef.current;
 }

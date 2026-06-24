@@ -8,13 +8,14 @@ export const ClientProtectedRoute = ({ component }) => {
   const [getCustomer] = useRequest(clientRequest);
   const Component = component;
   const { auth } = useContext(AuthContext);
-  const [customer, setCustomer] = useState(null);
+  const [customer, setCustomer] = useState({});
 
   useEffect(() => {
     getCustomer()
       .then((data) => {
-        setCustomer(data.data.customer);
+        setCustomer(data.data.customer ?? {});
       })
+      .catch(() => {});
   }, []);
 
   if (auth.isLoggedIn === false) {

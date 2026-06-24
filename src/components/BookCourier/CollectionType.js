@@ -1,74 +1,63 @@
-import { Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import BookStepButtons from "./BookStepButtons";
-import { useState } from 'react';
+import { useState } from "react";
 
-const CollectionType = ({ book, setBook, proceedNextFieldSet, proceedPrevFieldSet, componentName }) => {
-  const { register, handleSubmit, formState: { errors } } = useForm();
-  const [atLeastOneSelected, setAtLeastOneSelected] = useState(true);
-  const handleCheckClickDropOff = (e) => {
-    setBook({ ...book, drop_off: 1, home_collection: 0 });
-  }
+const CollectionType = ({ book, setBook, proceedNextFieldSet }) => {
+  const [error, setError] = useState(false);
 
-  const handleCheckClickHomeCollection = (e) => {
-    setBook({ ...book, home_collection: 1, drop_off: 0 });
-  }
+  const handleNext = () => {
+    if (!book.home_collection && !book.drop_off) {
+      setError(true);
+      return;
+    }
+    setError(false);
+    proceedNextFieldSet();
+  };
 
   return (
-    <>
-      <div className="col-10">
-        <fieldset>
-          <div className="card text-center">
-            <div className="card-header text-white bg-primary text-start d-inline-block w-100 p-3">
-              <h4 className="text-white d-block w-100">Service Type</h4>
-              <p className="text-white float-start">
-                <b>Home collection</b> when courier visits to your address
-                or <b>Drop Off</b> when you will deliver your parcels to our office.
-              </p>
-            </div>
-            <div className="card-body text-center">
-              <div className="row">
-                <div className="col-sm-6 mx-auto">
-
-                  <label
-                    className={"btn ms-2 " + (book.home_collection === 1 ? "btn-secondary" : "btn-outline-primary")}>
-                    <input type="checkbox"
-                      name="home_collection"
-                      checked={book.home_collection}
-                      onChange={(e) => handleCheckClickHomeCollection(e)}
-                    /> Home Collection
-                  </label>
-
-                  <label className={"btn ms-2 " + (book.drop_off === 1 ? "btn-secondary" : "btn-outline-primary")}
-                  >
-                    <input type="checkbox"
-                      name="home_collection"
-                      checked={book.drop_off}
-                      onChange={(e) => handleCheckClickDropOff(e)}
-                    /> Drop Off
-                  </label>
-
-
-                </div>
-              </div>
-              {!atLeastOneSelected && <p className="text-danger d-block w-full">You need to check on option.</p>}
-            </div>
-            {/* <BookStepButtons
-              handleSubmit={handleSubmit}
-              proceedNextFieldSet={(book.home_collection || book.drop_off) ? proceedNextFieldSet : () => setAtLeastOneSelected(false)}
-              proceedPrevFieldSet={proceedPrevFieldSet}
-              componentName={componentName}
-            /> */}
-          </div>
-        </fieldset>
+    <div className="gc-book-step-panel">
+      <div className="gc-book-step-panel__header">
+        <h3 className="gc-book-step-panel__title">Service type</h3>
+        <p className="gc-book-step-panel__hint">
+          Choose how you'll get your parcels to us.
+        </p>
       </div>
-      <div className="col-1 align-self-center ps-0">
-        <button className="btn btn-success btn-sm" onClick={handleSubmit(proceedNextFieldSet)}><span className="d-none d-sm-none d-md-block d-lg-block">Next</span> <i className="bi bi-arrow-right-short" style={{ fontSize: "18px" }}
-        ></i></button>
-      </div>
-    </>
 
+      <div className="gc-book-service-opts">
+        <label className={"gc-book-service-opt" + (book.drop_off === 1 ? " gc-book-service-opt--active" : "")}>
+          <input
+            type="radio"
+            name="service_type"
+            checked={book.drop_off === 1}
+            onChange={() => { setBook({ ...book, drop_off: 1, home_collection: 0 }); setError(false); }}
+            className="gc-sr-only"
+          />
+          <i className="bi bi-building" aria-hidden="true"></i>
+          <span>Drop Off</span>
+          <small>You deliver your parcels to our office</small>
+        </label>
+
+        <label className={"gc-book-service-opt" + (book.home_collection === 1 ? " gc-book-service-opt--active" : "")}>
+          <input
+            type="radio"
+            name="service_type"
+            checked={book.home_collection === 1}
+            onChange={() => { setBook({ ...book, home_collection: 1, drop_off: 0 }); setError(false); }}
+            className="gc-sr-only"
+          />
+          <i className="bi bi-house-door" aria-hidden="true"></i>
+          <span>Home Collection</span>
+          <small>Courier visits your address to pick up</small>
+        </label>
+      </div>
+
+      {error && <span className="gc-form__error" style={{ marginTop: "0.5rem", display: "block" }}>Please select a service type</span>}
+
+      <div className="gc-book-step-panel__footer">
+        <button type="button" className="gc-btn gc-btn--primary" onClick={handleNext}>
+          Next <i className="bi bi-arrow-right-short" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
   );
-}
+};
 
 export default CollectionType;

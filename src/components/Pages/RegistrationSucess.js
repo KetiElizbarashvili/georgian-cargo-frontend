@@ -1,35 +1,25 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { history } from "components/History";
 import { ClientFooter } from "components/Footer";
+import { Link } from "react-router-dom";
 
-const HomePage = () => {
-  const divStyle = {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    margin: "40px",
-    border: "5px solid pink",
-    padding: 10,
-  };
-  return (
-    <>
-      <div style={divStyle}>
-        <h1>You have successfully registered</h1>
-        <p>Click Button Bellow to go back to homepage</p>
-        <Link
-          className="btn btn-sm btn-secondary  d-sm-inline-block transition-3d-hover"
-          onClick={() => history.push("/home")}
-          to={"/home"}
-        >
-          Click Here
+const RegistrationSuccess = () => (
+  <>
+    <main className="gc-status-page">
+      <div className="gc-status-page__inner">
+        <div className="gc-status-page__icon gc-status-page__icon--success">
+          <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
+        </div>
+        <h1 className="gc-status-page__title">Registration successful!</h1>
+        <p className="gc-status-page__body">
+          Welcome to Georgian Cargo. Check your email to verify your account,
+          then head to your dashboard to get started.
+        </p>
+        <Link to="/home" className="gc-btn gc-btn--primary">
+          Go to homepage
         </Link>
       </div>
-      <ClientFooter />
+    </main>
+    <ClientFooter />
+  </>
+);
 
-    </>
-  );
-};
-
-export default HomePage;
+export default RegistrationSuccess;

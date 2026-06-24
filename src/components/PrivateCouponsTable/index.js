@@ -114,33 +114,36 @@ const PrivateCouponsTable = () => {
             });
     };
     return (
-        <div className="bg-white">
-            <div className="btn-group float-start m-2" role="group" aria-label="Basic example">
-                <button type="button" className={"btn " + (filter.limit === 15 ? 'btn-light' : 'btn-info')} onClick={() => setFilter({ ...filter, limit: 15 })}>15</button>
-                <button type="button" className={"btn " + (filter.limit === 50 ? 'btn-light' : 'btn-info')} onClick={() => setFilter({ ...filter, limit: 50 })}>50</button>
-                <button type="button" className={"btn " + (filter.limit === 100 ? 'btn-light' : 'btn-info')} onClick={() => setFilter({ ...filter, limit: 100 })}>100</button>
+        <div>
+            <div className="gc-admin-page-header">
+                <div className="gc-admin-page-header__info">
+                    <h1 className="gc-admin-page-header__title">Coupons</h1>
+                    <p className="gc-admin-page-header__desc">Generate and manage discount coupons</p>
+                </div>
+                <div className="gc-admin-page-header__actions">
+                    <div className="btn-group" role="group">
+                        <button type="button" className={"btn btn-sm " + (filter.limit === 15 ? 'btn-dark' : 'btn-secondary')} onClick={() => setFilter({ ...filter, limit: 15 })}>15</button>
+                        <button type="button" className={"btn btn-sm " + (filter.limit === 50 ? 'btn-dark' : 'btn-secondary')} onClick={() => setFilter({ ...filter, limit: 50 })}>50</button>
+                        <button type="button" className={"btn btn-sm " + (filter.limit === 100 ? 'btn-dark' : 'btn-secondary')} onClick={() => setFilter({ ...filter, limit: 100 })}>100</button>
+                    </div>
+                    <div className="dropdown">
+                        <button disabled={itemsToProceed.length < 1} className="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Actions ({itemsToProceed.length})
+                        </button>
+                        <ul className="dropdown-menu dropdown-menu-end">
+                            <li><a className="dropdown-item" role="button" onClick={() => setGivening(true)}>
+                                <i className="bi bi-gift me-2"></i>Mark as given
+                            </a></li>
+                            <li><a className="dropdown-item text-danger" role="button" onClick={() => handleDeleteCoupons()}>
+                                <i className="bi bi-trash me-2"></i>Delete selected
+                            </a></li>
+                        </ul>
+                    </div>
+                    <button onClick={() => setGenerating(true)} className="btn btn-success btn-sm">
+                        <i className="bi bi-plus-lg me-1"></i>Generate
+                    </button>
+                </div>
             </div>
-            <div className="dropdown float-start m-2">
-                <button disabled={itemsToProceed.length < 1} className="btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Actions
-                </button>
-                <ul className="dropdown-menu">
-                    <li><a className="dropdown-item rounded-0"
-                        role="button"
-                        onClick={() => setGivening(true)}>Mark as given ({itemsToProceed.length})</a></li>
-                    {/* <li><a className="dropdown-item rounded-0"
-                        role="button"
-                        onClick={() => setGivening(true)}>Download CSV ({itemsToProceed.length})</a></li> */}
-                    <li><a
-                        className="dropdown-item bg-danger text-white rounded-0"
-                        role="button"
-                        onClick={() => handleDeleteCoupons()}>Delete ({itemsToProceed.length})</a></li>
-                </ul>
-            </div>
-            <button
-                onClick={() => setGenerating(true)}
-                className="btn btn-success m-2 float-end"><i className="bi bi-plus-square me-1"></i> Generate</button>
-            <hr />
             {data && (
                 <div className="text-center mb-2 mt-2">
                     <nav aria-label="Page navigation" className="d-inline-block">

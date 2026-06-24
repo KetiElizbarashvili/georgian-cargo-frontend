@@ -74,8 +74,8 @@ const ClientFooter = ({ feedback }) => {
                 <li><button type="button" onClick={() => setShowOrderContainerForm(true)}><i className="bi bi-grid me-1"></i>Order Container <span className="badge bg-warning text-dark ms-1" style={{ fontSize: "0.6rem" }}>New</span></button></li>
                 <li><button type="button" onClick={() => handleContactFormPopup('Franchise')}><i className="bi bi-shop me-1"></i>Franchise Enquiry</button></li>
                 <li><button type="button" onClick={() => handleContactFormPopup('Agent')}><i className="bi bi-person-badge me-1"></i>Become Agent</button></li>
-                <li><Link to="/home#booking"><i className="bi bi-calendar-check me-1"></i>Booking <span className="badge bg-warning text-dark ms-1" style={{ fontSize: "0.6rem" }}>New</span></Link></li>
-                <li><Link to="/home#tracking"><i className="bi bi-search me-1"></i>Tracking</Link></li>
+                <li><Link to="/book"><i className="bi bi-calendar-check me-1"></i>Booking <span className="badge bg-warning text-dark ms-1" style={{ fontSize: "0.6rem" }}>New</span></Link></li>
+                <li><Link to="/track"><i className="bi bi-search me-1"></i>Tracking</Link></li>
                 <li><Link to="/about"><i className="bi bi-info-circle me-1"></i>About Us</Link></li>
               </ul>
             </div>

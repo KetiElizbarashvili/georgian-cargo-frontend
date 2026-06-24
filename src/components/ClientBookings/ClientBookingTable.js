@@ -1,280 +1,222 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useRequest } from "hooks";
-import Spinner from "react-bootstrap/Spinner";
+import { Spinner } from "react-bootstrap";
 import getBookings from "requests/getBookings";
 import cancelBooking from "requests/cancelBooking";
 import { toast } from "react-toastify";
-import { useForm } from "react-hook-form";
 import moment from "moment";
-import { Modal } from "react-bootstrap";
 import { AuthContext } from "context";
-// import QRCode from "react-qr-code";
 import BookDetails from "./BookDetails";
 import BookNotesModalClient from "components/BookNotesModalClient";
+
+const toastOptions = {
+  position: toast.POSITION.TOP_RIGHT,
+  autoClose: 5000,
+  closeOnClick: true,
+  pauseOnHover: true,
+};
+
+const courierStatus = (book) => {
+  if (book.finished === 1 && book.courier_phone !== null) return "Handled";
+  if (book.finished === 0 && book.courier_phone !== null)
+    return `On the way · ${book.courier_phone}`;
+  if (book.finished === 0 && book.courier_phone === null) return "Pending";
+  return "Cancelled";
+};
 
 const ClientBookingTable = () => {
   const [getClientBookings] = useRequest(getBookings);
   const [cancelBookingReq] = useRequest(cancelBooking);
-  const [loadingBooking, setLoadingBooking] = useState(false);
-  const { auth, setAuth } = useContext(AuthContext);
+  const [loading, setLoading] = useState(false);
+  const { auth } = useContext(AuthContext);
   const [bookings, setBookings] = useState([]);
-  const [showBookingDetailsModal, setshowBookingDetailsModal] = useState(false);
-  const [activeBookingDetails, setActiveBookingDetails] = useState(null);
+  const [activeDetails, setActiveDetails] = useState(null);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [start, setStart] = useState(0);
-  const [bookingStatusUpdatingStatus, setBookingStatusUpdatingStatus] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [activeNotes, setActiveNotes] = useState(null);
   const [showNotesModal, setShowNotesModal] = useState(false);
 
-  const closeBookingDetailsModal = () => {
-    setshowBookingDetailsModal(false);
-  };
-
-  const openBookingDetailsModal = (book) => {
-    setActiveBookingDetails(book);
-    setshowBookingDetailsModal(true);
-  };
-  const toastOptions = {
-    position: toast.POSITION.TOP_RIGHT,
-    autoClose: 5000,
-    closeOnClick: true,
-    pauseOnHover: true,
-  };
-
-  const handleCancelBooking = (book) => {
-    setBookingStatusUpdatingStatus(true);
-    cancelBookingReq(book)
+  const fetchBookings = () => {
+    setLoading(true);
+    getClientBookings({ start })
       .then((response) => {
-        if (response.data.error === true) {
-          toast.error(response.data.message, toastOptions);
-        }
-        else {
-          toast.success("Booking canceled successfully!", toastOptions);
-          setBookings(current =>
-            current.map(obj => {
-              if (obj.id === response.data.book.id) {
-                return { ...obj, finished: 1 };
-              }
-
-              return obj;
-            }),
-          );
-        }
-        setBookingStatusUpdatingStatus(false);
-      });
-  };
-
-  const closeNotesModalModal = () => {
-    setShowNotesModal(false);
-  };
-
-  const openNotesModalModal = (book) => {
-    setActiveNotes(book);
-    setShowNotesModal(true);
-  };
-
-  const getClientBookingsData = () => {
-    setLoadingBooking(true);
-    getClientBookings({ start: start })
-      .then((response) => {
-        console.log(response);
-        setBookings(response.data.bookings);
-        setLoadingBooking(false);
-      });
+        setBookings(response?.data?.bookings ?? []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   };
 
   useEffect(() => {
-    getClientBookingsData();
+    fetchBookings();
   }, [start]);
 
-  const handleNext = () => {
-    setStart(start + 6);
+  const handleCancelBooking = (book) => {
+    setCancelling(true);
+    cancelBookingReq(book)
+      .then((response) => {
+        if (response.data.error) {
+          toast.error(response.data.message, toastOptions);
+        } else {
+          toast.success("Booking cancelled.", toastOptions);
+          setBookings((prev) =>
+            prev.map((b) =>
+              b.id === response.data.book.id ? { ...b, finished: 1 } : b
+            )
+          );
+        }
+        setCancelling(false);
+      })
+      .catch(() => setCancelling(false));
   };
 
-  const handlePrev = () => {
-    let strt = parseInt(start) < 6 ? 0 : parseInt(start) - 6;
-    setStart(strt);
-  };
-
+  const allNotes = (book) =>
+    (book.book_notes ?? []).concat(book?.web_notes ?? []);
 
   return (
-    <>
-      {loadingBooking && (
-        <div className="d-flex justify-content-center align-items-center m-10">
+    <div className="gc-dashboard-section">
+      <div className="gc-dashboard-section__header">
+        <h2 className="gc-dashboard-section__title">Bookings</h2>
+      </div>
+
+      {loading && (
+        <div className="gc-dashboard-section__loading">
           <Spinner animation="border" size="sm" />
         </div>
       )}
-      {!loadingBooking && (
-        <div className="d-grid gap-3 gap-lg-5">
-          <div className="card">
-            <div className="card-header border-bottom">
-              <h4 className="card-header-title">Bookings</h4>
-            </div>
 
-            <ul className="card-body">
-              {bookings && bookings.length > 0 && bookings.map((book, i) => (
+      {!loading && bookings.length === 0 && (
+        <p className="gc-dashboard-section__empty">No bookings found.</p>
+      )}
 
-                <li style={!book.finished ? { border: "2px solid #a2cc3a" } : {}} className={"card card-bordered shadow-none mb-3 "} key={i}>
-                  <div className="card-body mb-4">
-                    <div className="card-header border-bottom d-block p-0 pb-2 mb-2">
-                      <div className="row">
-                        <div className="col-md-3 mb-3 mb-md-0">
-                          <small className="card-subtitle mb-0">Status</small>
-                          {!book.finished && (
-                            <span className="badge badge bg-success">Active</span>
-                          )}
-                          {book.finished === 1 && (
-                            <span className="badge badge bg-primary">Finished</span>
-                          )}
-                        </div>
-                        <div className="col-md-3 mb-3 mb-md-0">
-                          <small className="card-subtitle mb-0">Booking ID</small>
-                          <span className="badge badge bg-success">{book.id}</span>
-                        </div>
-                        <div className="col-md-3 mb-3 mb-md-0">
-                          <small className="card-subtitle mb-0">Courier</small>
-                          <small className="text-dark fw-semibold">
-                            {book.finished === 1 && book.courier_phone !== null && (
-                              <>Handled</>
-                            )}
-
-                            {book.finished === 0 && book.courier_phone !== null && (
-                              <>
-                                On the way
-                                <br />
-                                Courier Phone: {book.courier_phone}
-                              </>
-                            )}
-
-                            {book.finished === 0 && book.courier_phone === null && (
-                              <> Pending</>
-                            )}
-
-                            {book.finished === 1 && book.courier_phone === null && (
-                              <> Canceled </>
-                            )}
-
-                          </small>
-
-
-                        </div>
-
-                        <div className="col-md-3">
-                          <small className="card-subtitle mb-0">Preferable visit date:</small>
-                          <small className="text-dark fw-semibold">
-                            {
-                              moment(book.courier_visit_date).format(
-                                "D MMMM, YYYY"
-                              )}
-                          </small>
-                        </div>
-                      </div>
-                      {book.courier_note !== null && book.courier_note?.toString().length > 0 && (
-
-                        <div className="mt-1 alert alert-info d-flex align-items-center" role="alert">
-                          <i className="text-white me-2 bi bi-info-circle-fill"></i>
-                          <div>
-                            Note from Courier: {book.courier_note}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-
-                    <div className="row">
-                      {!book.finished && (
-                        <div className="col-md-8">
-                          <div className="row gx-2">
-                            <div className="col mt-2">
-
-                              <img className='qrCodeClient' src={"https://chart.googleapis.com/chart?chs=300x300&cht=qr&chl=" + auth.staff.email + "&choe=UTF-8"} />
-                            </div>
-                            <div className="col">
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {book.finished === 1 && (
-                        <div className="col-md-8">
-                        </div>
-                      )}
-                      <div className="col-md-4">
-                        <div className="d-grid gap-2 mt-2">
-                          <button className="btn btn-link btn-sm " onClick={() => openBookingDetailsModal(book)}>
-                            View details
-                          </button>
-                          <button className="btn btn-link btn-sm mb-2 text-danger " onClick={() => openNotesModalModal(book)}>
-                            View notes({book.book_notes.concat(book?.web_notes).length})
-                          </button>
-                          {!book.finished && (
-                            <button className="btn btn-danger btn-sm mb-2  text-white" onClick={() => handleCancelBooking(book)}
-                              disabled={bookingStatusUpdatingStatus}
-                            >Cancel booking
-                              &nbsp;
-                              {bookingStatusUpdatingStatus && (
-                                <i className="fas fa-spinner fa-spin"></i>
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-
-                  </div>
-                  {!book.finished && (
-                    <div className="card-footer text-muted">
-                      Show QR code to courier when he/she arrives or tell your email: <span className="fw-bold">{auth.staff.email}</span>
-                      <br />
-                      <small>Copy of QR code also was sent to your email.</small>
-                    </div>
+      {!loading && bookings.length > 0 && (
+        <ul className="gc-booking-list">
+          {bookings.map((book, i) => (
+            <li
+              key={i}
+              className={`gc-booking-card${!book.finished ? " gc-booking-card--active" : ""}`}
+            >
+              <div className="gc-booking-card__meta">
+                <div className="gc-booking-card__meta-item">
+                  <span className="gc-booking-card__meta-label">Status</span>
+                  {!book.finished ? (
+                    <span className="gc-badge gc-badge--success">Active</span>
+                  ) : (
+                    <span className="gc-badge gc-badge--neutral">Finished</span>
                   )}
-                </li>
+                </div>
+                <div className="gc-booking-card__meta-item">
+                  <span className="gc-booking-card__meta-label">Booking ID</span>
+                  <span className="gc-booking-card__meta-value gc-table__mono">#{book.id}</span>
+                </div>
+                <div className="gc-booking-card__meta-item">
+                  <span className="gc-booking-card__meta-label">Courier</span>
+                  <span className="gc-booking-card__meta-value">{courierStatus(book)}</span>
+                </div>
+                <div className="gc-booking-card__meta-item">
+                  <span className="gc-booking-card__meta-label">Visit date</span>
+                  <span className="gc-booking-card__meta-value">
+                    {moment(book.courier_visit_date).format("D MMMM YYYY")}
+                  </span>
+                </div>
+              </div>
 
-              ))}
-              {bookings && bookings.length < 1 && (
-                <div className="alert alert-warning mt-2 w-100 d-inline-block mx-auto text-center" role="alert">
-                  Bookings not found
+              {book.courier_note?.toString().trim().length > 0 && (
+                <div className="gc-alert gc-alert--success" style={{ marginBottom: "0.75rem" }}>
+                  <i className="bi bi-info-circle me-2" aria-hidden="true"></i>
+                  Note from courier: {book.courier_note}
                 </div>
               )}
 
-              <nav aria-label="Page navigation" className="pb-4 d-block mx-auto">
-                <ul className="pagination justify-content-center">
-                  <li className={"page-item" + (start == "0" ? " disabled" : "")}>
-                    <a className="page-link" onClick={handlePrev} aria-label="Previous">Prev</a>
-                  </li>
-                  <li className={"page-item" + (bookings == null || bookings.length == 0 || bookings.length < 6 ? " disabled" : "")}>
-                    <a className="page-link" onClick={handleNext} aria-label="Next">Next</a>
-                  </li>
-                </ul>
-              </nav>
-            </ul>
-          </div>
+              {!book.finished && auth?.staff?.email && (
+                <div className="gc-booking-card__qr">
+                  <img
+                    src={`https://chart.googleapis.com/chart?chs=120x120&cht=qr&chl=${encodeURIComponent(auth.staff.email)}&choe=UTF-8`}
+                    alt="QR code for courier"
+                    width="80"
+                    height="80"
+                    className="gc-booking-card__qr-img"
+                  />
+                  <p className="gc-booking-card__qr-hint">
+                    Show this QR to the courier or tell them your email:{" "}
+                    <strong>{auth.staff.email}</strong>
+                  </p>
+                </div>
+              )}
 
-          <div className="card-footer pt-4">
-            <div className="d-inline-block float-start">
-
-            </div>
-            <div className="d-inline-block float-end">
-
-            </div>
-          </div>
-        </div>
+              <div className="gc-booking-card__actions">
+                <button
+                  type="button"
+                  className="gc-btn-outline"
+                  onClick={() => {
+                    setActiveDetails(book);
+                    setShowDetailsModal(true);
+                  }}
+                >
+                  View details
+                </button>
+                {allNotes(book).length > 0 && (
+                  <button
+                    type="button"
+                    className="gc-btn-outline"
+                    onClick={() => {
+                      setActiveNotes(book);
+                      setShowNotesModal(true);
+                    }}
+                  >
+                    Notes ({allNotes(book).length})
+                  </button>
+                )}
+                {!book.finished && (
+                  <button
+                    type="button"
+                    className="gc-btn-danger"
+                    onClick={() => handleCancelBooking(book)}
+                    disabled={cancelling}
+                  >
+                    {cancelling ? <Spinner animation="border" size="sm" /> : "Cancel booking"}
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-      {activeBookingDetails && (
+
+      <div className="gc-table__pagination">
+        <button
+          type="button"
+          className="gc-btn-outline"
+          disabled={start === 0}
+          onClick={() => setStart(Math.max(0, start - 6))}
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          className="gc-btn-outline"
+          disabled={bookings.length < 6}
+          onClick={() => setStart(start + 6)}
+        >
+          Next
+        </button>
+      </div>
+
+      {activeDetails && (
         <BookDetails
-          activeBookingDetails={activeBookingDetails}
-          closeBookingDetailsModal={closeBookingDetailsModal}
-          showBookingDetailsModal={showBookingDetailsModal}
-          openBookingDetailsModal={openBookingDetailsModal}
+          activeBookingDetails={activeDetails}
+          closeBookingDetailsModal={() => setShowDetailsModal(false)}
+          showBookingDetailsModal={showDetailsModal}
+          openBookingDetailsModal={() => setShowDetailsModal(true)}
         />
       )}
-      {activeNotes && activeNotes.book_notes.concat(activeNotes?.web_notes).length > 0 && (
+
+      {activeNotes && allNotes(activeNotes).length > 0 && (
         <BookNotesModalClient
-          activeNotes={{ ...activeNotes, notes: activeNotes.book_notes.concat(activeNotes?.web_notes) }}
-          closeNotesModalModal={closeNotesModalModal}
+          activeNotes={{ ...activeNotes, notes: allNotes(activeNotes) }}
+          closeNotesModalModal={() => setShowNotesModal(false)}
           showNotesModal={showNotesModal}
-          openNotesModalModal={openNotesModalModal}
+          openNotesModalModal={() => setShowNotesModal(true)}
           auth={auth}
           setActiveNotes={setActiveNotes}
           books={bookings}
@@ -282,8 +224,7 @@ const ClientBookingTable = () => {
           canAddNote={false}
         />
       )}
-
-    </>
+    </div>
   );
 };
 

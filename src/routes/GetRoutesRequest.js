@@ -6,7 +6,6 @@ export function GetItemRequest(axios, { source, destination }) {
 }
 
 export function updateItemRequest(axios, route) {
-    console.log(route);
     return axios.post('/route/updatePolicies', { ...route });
 }
 

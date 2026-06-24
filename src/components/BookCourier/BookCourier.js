@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useContext, Fragment, useRef } from "react";
-import "./multi-form.css";
 import clientAddress from "requests/clientAddress";
-import { useRequest } from 'hooks';
-import Spinner from "react-bootstrap/Spinner";
-import ClientFooter from 'components/Footer/ClientFooter';
-import { Link, useHistory, useLocation, useParams } from "react-router-dom";
+import { useRequest } from "hooks";
+import { Spinner } from "react-bootstrap";
+import ClientFooter from "components/Footer/ClientFooter";
+import { Link, useHistory, useParams } from "react-router-dom";
 import saveBooking from "requests/saveBooking";
 import { toast } from "react-toastify";
 import { history } from "components/History";
@@ -17,15 +16,14 @@ import ParcelDeminsions from "./ParcelDeminsions";
 import ReceiverDetails from "./ReceiverDetails";
 import ClientNav from "components/ClientNav/ClientNav";
 import EditAddressModal from "components/ClientAddress/EditAddressModal";
-import countryListAllIsoData from 'utils/CountryList'
+import countryListAllIsoData from "utils/CountryList";
 import getRoutes from "requests/getRoutes";
-import newAddress from 'requests/newAddress';
+import newAddress from "requests/newAddress";
 import { AuthContext } from "context";
 import Steps from "components/BookCourier/Steps";
-// import ToBeDelivered from "./ToBeDelivered";
 import Items from "./Items";
 import clientReceivers from "requests/clientReceivers";
-import parsePhoneNumber from 'libphonenumber-js'
+import parsePhoneNumber from "libphonenumber-js";
 import savePublicBooking from "requests/savePublicBooking";
 
 const toastOptions = {
@@ -38,30 +36,22 @@ const toastOptions = {
 const colors = [];
 
 const bookItemObj = {
-  item: {
-    id: '',
-    dimensions: '',
-    weight: 0.00,
-    value: '',
-    details: ''
-  },
+  item: { id: "", dimensions: "", weight: 0.0, value: "", details: "" },
   address: {
-    id: '',
-    name: '',
-    email: '',
-    phone: '',
-    country_code: 'GE',
-    line_1: '',
-    line_2: '',
-    postal_code: '',
+    id: "",
+    name: "",
+    email: "",
+    phone: "",
+    country_code: "GE",
+    line_1: "",
+    line_2: "",
+    postal_code: "",
   },
   to_be_delivered: 0,
   insurance: 0,
 };
 
-
 const BookCourier = ({ user }) => {
-  const activeAddressRrceiversModal = useRef(null);
   const { sourcecountry, destinationCountry } = useParams();
   const [getClientAddress] = useRequest(clientAddress);
   const [activePanel, setActivePanel] = useState(null);
@@ -74,42 +64,39 @@ const BookCourier = ({ user }) => {
   const [showEditAddressModal, setShowEditAddressModal] = useState(false);
   const [newAddressReq] = useRequest(newAddress);
   const [addresses, setAddresses] = useState(null);
-  const { auth, setAuth } = useContext(AuthContext);
+  const { auth } = useContext(AuthContext);
   const [gotAddress, setGotAddress] = useState(false);
-  const [checkedAddress, setCheckedAddress] = useState('default');
+  const [checkedAddress, setCheckedAddress] = useState("default");
   const [addressIsSaving, setAddressIsSaving] = useState(false);
   const [receiversStart, setReceiversStart] = useState(0);
-  const [receiversCountryCode, setReceiversCountryCode] = useState('GE');
+  const [receiversCountryCode, setReceiversCountryCode] = useState("GE");
   const [addressReceivers, setAddressReceivers] = useState([]);
   const [addressReceiversLoading, setAddressReceiversLoading] = useState(false);
   const [bookingNextStepping, setBookingNextStepping] = useState(false);
   const [scrollStepsVal, setScrollStepsVal] = useState(0);
   const [book, setBook] = useState({
     source_country: sourcecountry,
-    source_address: '',
-    visit_date: (new Date().toISOString().slice(0, 19).replace('T', ' ')),
-    parcels_count: '1',
+    source_address: "",
+    visit_date: new Date().toISOString().slice(0, 19).replace("T", " "),
+    parcels_count: "1",
     drop_off: 0,
     home_collection: 0,
-    address_type: 'default',
+    address_type: "default",
     address_obj: {
-      name: '',
-      email: '',
-      phone: '',
-      address_postal_code: '',
-      address_line_1: '',
-      address_line_2: '',
-      address_country_code: ''
+      name: "",
+      email: "",
+      phone: "",
+      address_postal_code: "",
+      address_line_1: "",
+      address_line_2: "",
+      address_country_code: "",
     },
     items: [],
   });
 
   const [bookError, setBookError] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  const openEditAddressModal = () => {
-    setShowEditAddressModal(true);
-  };
+  const [bookingSuccess, setBookingSuccess] = useState(false);
 
   useEffect(() => {
     for (let i = 0; i < 100; i++) {
@@ -118,77 +105,65 @@ const BookCourier = ({ user }) => {
     setReceiversCountryCode(destinationCountry);
   }, []);
 
-  const getAddressReceivers = (b) => {
-    setAddressReceiversLoading(true);
-    clientReceiversReq({ country_code: receiversCountryCode })
-      .then((response) => {
-        setAddressReceivers(response?.data?.receivers || []);
-        setAddressReceiversLoading(false);
-      });
-  };
-
   useEffect(() => {
-    getAddressReceivers(false);
+    clientReceiversReq({ country_code: receiversCountryCode }).then((response) => {
+      setAddressReceivers(response?.data?.receivers || []);
+      setAddressReceiversLoading(false);
+    });
   }, [receiversStart]);
 
   useEffect(() => {
     setBook({ ...book, source_country: sourcecountry, source_address: addresses });
   }, [addresses]);
 
-  useEffect(() => {
-    // console.log(book);
-  }, [book]);
-
   const scrollStepsList = (by) => {
-    document.getElementsByClassName('horizontal-slide')[0]?.scrollTo({
-      left: by === '-' ? scrollStepsVal - 100 : scrollStepsVal + 100,
-      behavior: 'smooth',
+    document.getElementsByClassName("gc-book-steps")[0]?.scrollTo({
+      left: by === "-" ? scrollStepsVal - 100 : scrollStepsVal + 100,
+      behavior: "smooth",
     });
   };
 
-
   const proceedPrevFieldSet = () => {
-    let scrlVal = scrollStepsVal;
+    const scrlVal = scrollStepsVal;
     setScrollStepsVal(scrlVal - 100);
-    scrollStepsList('-');
-    // let activ = document.getElementsByClassName('activ');
-    // activ[0]?.scrollIntoView({ behavior: "smooth", block: 'nearest' });
-    let prev = (parseInt(Steps[book.source_country.toLowerCase()].map(function (e) { return e.item; }).indexOf(activePanel)) - 1);
-
+    scrollStepsList("-");
+    const prev =
+      parseInt(
+        Steps[book.source_country.toLowerCase()].map((e) => e.item).indexOf(activePanel)
+      ) - 1;
     if (Steps[book.source_country.toLowerCase()][prev] !== undefined) {
       setActivePanel(Steps[book.source_country.toLowerCase()][prev].item);
     }
     window.scrollTo(0, 0);
   };
 
-  const proceedNextFieldSet = (data) => {
-    let scrlVal = scrollStepsVal;
+  const proceedNextFieldSet = () => {
+    const scrlVal = scrollStepsVal;
     setScrollStepsVal(scrlVal + 100);
-    scrollStepsList('+');
-    let next = (1 + parseInt(Steps[book.source_country.toLowerCase()].map(function (e) { return e.item; }).indexOf(activePanel)));
-    let missing = Steps[book.source_country.toLowerCase()].filter(function (v) {
-      return !finishedFieldSets.includes(v.item);
-    })[0];
+    scrollStepsList("+");
+    const next =
+      1 +
+      parseInt(
+        Steps[book.source_country.toLowerCase()].map((e) => e.item).indexOf(activePanel)
+      );
+    const missing = Steps[book.source_country.toLowerCase()].filter(
+      (v) => !finishedFieldSets.includes(v.item)
+    )[0];
 
     if (Steps[book.source_country.toLowerCase()][next] !== undefined) {
       setActivePanel(Steps[book.source_country.toLowerCase()][next].item);
-      setFinishedFieldSets(finishedFieldSets => [...finishedFieldSets, activePanel]);
-    }
-    else if (finishedFieldSets.length === (Steps[book.source_country.toLowerCase()].length - 1) || missing.item === 'TermsAndConditions') {
+      setFinishedFieldSets((prev) => [...prev, activePanel]);
+    } else if (
+      finishedFieldSets.length === Steps[book.source_country.toLowerCase()].length - 1 ||
+      missing.item === "TermsAndConditions"
+    ) {
       SaveBooking();
-    }
-    else {
-
-      document.getElementById(missing.item).classList.add('btn-danger');
-      document.getElementById(missing.item).classList.add('text-white');
+    } else {
+      const btn = document.getElementById(missing.item);
+      btn?.classList.add("gc-book-step--error");
     }
     window.scrollTo(0, 0);
   };
-
-  const updateAddress = (addr) => {
-    handleNewAddress();
-  };
-
 
   const handleNewAddress = () => {
     setAddressIsSaving(true);
@@ -196,77 +171,46 @@ const BookCourier = ({ user }) => {
       .then((response) => {
         if (response.data.error === true) {
           toast.error(response.data.message, toastOptions);
-        }
-        else {
-          let addr = response.data.address;
-          closeEditAddressModal();
-          setAddresses(addr);
+        } else {
+          setAddresses(response.data.address);
+          setShowEditAddressModal(false);
           toast.success("Address saved!", toastOptions);
           setGotAddress(true);
         }
         setAddressIsSaving(false);
-      }).catch((e) => {
+      })
+      .catch(() => {
         toast.error("An error occurred");
         setAddressIsSaving(false);
       });
-  };
-
-  const closeEditAddressModal = () => {
-    setShowEditAddressModal(false);
   };
 
   const onTodoChange = (index, value) => {
     setAddresses({ ...addresses, [index]: value });
   };
 
-
-
   const SaveBooking = () => {
-    // console.log(book); return;
     setBookingNextStepping(true);
-    if (auth?.isLoggedIn) {
-      saveBookingReq(book).
-        then((response) => {
-          if (response.data.error === true) {
-            toast.error(response.data.message, toastOptions);
-          }
-          else {
-            // console.log(book);
-            history.push("/dashboard/bookings");
-            toast.success("Booking created successfully!", toastOptions);
-          }
+    const req = auth?.isLoggedIn ? saveBookingReq : savePublicBookingReq;
+    req(book)
+      .then((response) => {
+        if (response.data.error === true) {
+          toast.error(response.data.message, toastOptions);
           setBookingNextStepping(false);
-        }).catch((e) => {
-          toast.error("An error occurred");
+        } else {
+          setBookingSuccess(true);
           setBookingNextStepping(false);
-        });
-    }
-    else {
-      savePublicBookingReq(book).
-        then((response) => {
-          if (response.data.error === true) {
-            toast.error(response.data.message, toastOptions);
-          }
-          else {
-            // console.log(book);
-            history.push("/");
-            // console.log(response);
-
-            toast.success("Booking created successfully! We will create account with your email if it does not exists, then we will send you verification link", { ...toastOptions, autoClose: 10000 });
-          }
-          setBookingNextStepping(false);
-        }).catch((e) => {
-          toast.error("An error occurred");
-          setBookingNextStepping(false);
-        });
-    }
-
+        }
+      })
+      .catch(() => {
+        toast.error("An error occurred");
+        setBookingNextStepping(false);
+      });
   };
 
   const updateBook = (key, val) => {
     setBook({ ...book, [key]: val });
   };
-
 
   const StartBookingProcess = () => {
     setLoading(true);
@@ -274,65 +218,71 @@ const BookCourier = ({ user }) => {
     if (auth?.isLoggedIn) {
       getClientAddress()
         .then((response) => {
-          getRoutesData()
-            .then((response) => {
-              setFilteredCountryList(countryListAllIsoData.filter(obj => {
-                return response.data.routes.map(a => a.code).includes(obj.value)
-              }));
+          getRoutesData().then((r) => {
+            setFilteredCountryList(
+              countryListAllIsoData.filter((obj) =>
+                r.data.routes.map((a) => a.code).includes(obj.value)
+              )
+            );
+          });
+
+          const addrs = response.data.addresses;
+          const base = {
+            name: auth.staff?.name ?? "",
+            email: auth.staff?.email ?? "",
+            phone: auth.staff?.phone ?? "",
+            address_country_code: sourcecountry,
+            address_line_1: "",
+            address_line_2: "",
+            address_postal_code: "",
+          };
+
+          if (addrs?.length === 0) {
+            setAddresses(base);
+            setCheckedAddress("custom");
+          } else if (addrs[0]?.address_country_code === sourcecountry) {
+            setAddresses({
+              ...base,
+              address_line_1: addrs[0].address_line_1,
+              address_line_2: addrs[0].address_line_2,
+              address_postal_code: addrs[0].address_postal_code,
             });
-          if (response.data.addresses?.length === 0) {
-            setAddresses({ name: auth.staff.name, email: auth.staff.email, phone: auth.staff.phone, address_country_code: sourcecountry, address_line_1: '', address_line_2: '', address_postal_code: '' });
-            setCheckedAddress('custom');
-          }
-          else if (response.data.addresses[0]?.address_country_code === sourcecountry) {
-            setAddresses({ name: auth.staff.name, email: auth.staff.email, phone: auth.staff.phone, address_country_code: sourcecountry, address_line_1: response.data.addresses[0].address_line_1, address_line_2: response.data.addresses[0].address_line_2, address_postal_code: response.data.addresses[0].address_postal_code });
-          }
-          else {
-            /////////
-            setAddresses({ name: auth.staff.name, email: auth.staff.email, phone: auth.staff.phone, address_country_code: sourcecountry, address_line_1: '', address_line_2: '', address_postal_code: '' });
-          }
-          console.log(parsePhoneNumber('+' + auth.staff.phone));
-          // return;
-          if (parsePhoneNumber('+' + auth.staff.phone) !== undefined && parsePhoneNumber('+' + auth.staff.phone).country !== undefined && parsePhoneNumber('+' + auth.staff.phone).country.replace('GB', 'UK') !== sourcecountry) {
-            let cntr = parsePhoneNumber('+' + auth.staff.phone).country.replace('GB', 'UK');
-            history.push("/dashboard/personal-info");
-            toast.error(`You are booking from ${sourcecountry} but your phone number is set to ${cntr}. Please change it to ${sourcecountry} phone number. you need to change country code.`, { ...toastOptions, autoClose: 15000 });
-          } else if (parsePhoneNumber('+' + auth.staff.phone)?.country === undefined) {
-            toast.error('Your phone number seems to be invalid. please make sure it is correct by checking if you have included country code. for example: Georgia phone code is 995, so phone number example will be 995555123456. change it in personal info page.', { ...toastOptions, autoClose: 20000 });
+          } else {
+            setAddresses(base);
           }
 
-          setActivePanel(Steps[sourcecountry.toLowerCase()][0].item);
-          // }
-          // else {
-          //   console.log(response.data.addresses);
-          //   setBook({ ...book, source_country: response.data.addresses[0].address_country_code, source_address: response.data.addresses[0] });
-          //   setActivePanel(Steps[response.data.addresses[0].address_country_code.toLowerCase()][0].item);
-          // }
-
-          if (Object.keys(Steps).length === 0) {
-            setBookError(
-              <Fragment>
-                Currently we do not have booking.
-                {/* You do not have address. please <Link className="text-info" onClick={() => openEditAddressModal()}>create address</Link>. */}
-              </Fragment>
+          const parsed = parsePhoneNumber("+" + auth.staff.phone);
+          if (parsed?.country !== undefined) {
+            const country = parsed.country.replace("GB", "UK");
+            if (country !== sourcecountry) {
+              history.push("/dashboard/personal-info");
+              toast.error(
+                `You are booking from ${sourcecountry} but your phone is set to ${country}. Please update it in Personal Info.`,
+                { ...toastOptions, autoClose: 15000 }
+              );
+            }
+          } else if (parsed?.country === undefined) {
+            toast.error(
+              "Your phone number seems invalid. Please include the country code in Personal Info.",
+              { ...toastOptions, autoClose: 20000 }
             );
           }
-          // else if (steps[response.data.addresses[0].address_country_code.toLowerCase()] === undefined) {
-          //   setBookError(
-          //     <Fragment>
-          //       Sorry. Currently we don't have courier booking function for your address Country.
-          //     </Fragment>
-          //   );
-          // }
+
+          if (Object.keys(Steps).length === 0) {
+            setBookError("Currently we do not have courier booking available.");
+          }
+          setActivePanel(Steps[sourcecountry.toLowerCase()][0].item);
+          setLoading(false);
+        })
+        .catch(() => {
+          setBookError("Could not load booking data. Please refresh and try again.");
           setLoading(false);
         });
-    }
-    else {
-      setCheckedAddress('custom');
+    } else {
+      setCheckedAddress("custom");
       setActivePanel(Steps[sourcecountry.toLowerCase()][0].item);
       setLoading(false);
     }
-
   };
 
   useEffect(() => {
@@ -342,241 +292,224 @@ const BookCourier = ({ user }) => {
     StartBookingProcess();
   }, [gotAddress, sourcecountry]);
 
+  const steps = Steps[book.source_country.toLowerCase()] || [];
+  const currentStepIndex = steps.map((e) => e.item).indexOf(activePanel);
+
   return (
     <>
-      <main id="content" className="mt-lg-0 mt-xl-8 mt-xxl-8" style={{ minWidth: "308px" }}>
+      <main className="gc-book-page">
+        <div className="gc-book-page__layout">
+          {auth?.isLoggedIn && (
+            <aside className="gc-book-page__sidebar">
+              <ClientNav user={user} />
+            </aside>
+          )}
 
-        <div className="container" id="grad1">
-          <div className="row mt-0">
-            {auth?.isLoggedIn && (
-              <div className="col-md-3 col-sm-2 col-12 mb-4" style={{ minWidth: "50px" }}>
-                <ClientNav user={user} />
-              </div>
-            )}
-            {!loading && null !== bookError && (
-              <div className="col-md-9 col-sm-10 col-10">
-                <div className="card text-white bg-warning mb-3 mt-4 w-100">
-                  <div className="card-body">
-                    <h5 className="card-title">Warning</h5>
-                    <p className="card-text">{bookError}</p>
-                  </div>
-                </div>
-              </div>
-            )}
+          <div className="gc-book-page__content">
             {loading && (
-              <div className="col-md-9 col-sm-10 col-10">
-                <div className="d-flex justify-content-center align-items-center m-10">
-                  <Spinner animation="border" size="sm" />
-                </div>
+              <div className="gc-book-page__loading">
+                <Spinner animation="border" size="sm" />
+                <span>Preparing your booking…</span>
               </div>
             )}
 
-            {!loading && null === bookError && (
-              <div className={auth?.isLoggedIn ? "col-md-9 col-sm-10 col-12 mt-n4" : "col-12 mt-n4"}>
-                <ul class="horizontal-slide text-center mt-2 mb-2">
-                  {Steps[book.source_country.toLowerCase()].map((stepItem, i) => (
-                    <>
-                      <li className={"me-2 span2 " + ((activePanel === stepItem.item && !finishedFieldSets.includes(stepItem.item)) ? 'activ' : '')} key={i} style={{ position: "realtive", zIndex: "10" }}>
-                        <button
-                          id={stepItem.item}
-                          className={"btn btn-outline-dark p-2 "
-                            + (activePanel === stepItem.item ? ' ' : '')
-                            + (finishedFieldSets.includes(stepItem.item) ? ' btn-success' : '')}
-
-                          onClick={() => setActivePanel(stepItem.item)}>{stepItem.label} &nbsp;
-
-                          {(activePanel === stepItem.item && !finishedFieldSets.includes(stepItem.item)) && (
-                            <i className="fas fa-spinner fa-spin"></i>
-
-                          )}
-                          {finishedFieldSets.includes(stepItem.item) && (
-                            <i className="bi bi-check"></i>
-                          )}
-                        </button>
-                      </li>
-                      {/* {stepItem.item !== 'TermsAndConditions' && (
-                        <li className="span2">
-                          <i className="bi bi-arrow-right-short d-block mt-1 ms-1" style={{ fontSize: "25px" }}></i>
-                        </li>
-                      )} */}
-                    </>
-                  ))}
-                </ul>
-                {/* <ul className="nav justify-content-center mt-4">
-                  {Steps[book.source_country.toLowerCase()].map((stepItem, i) => (
-                    <>
-                      <li className="nav-item mb-2" key={i} style={{ position: "realtive", zIndex: "10" }}>
-                        <button
-                          id={stepItem.item}
-                          className={"btn btn-outline-dark p-2 "
-                            + (activePanel === stepItem.item ? ' ' : '')
-                            + (finishedFieldSets.includes(stepItem.item) ? ' btn-success' : '')}
-
-                          onClick={() => setActivePanel(stepItem.item)}>{stepItem.label} &nbsp;
-
-                          {(activePanel === stepItem.item && !finishedFieldSets.includes(stepItem.item)) && (
-                            <i className="fas fa-spinner fa-spin"></i>
-
-                          )}
-                          {finishedFieldSets.includes(stepItem.item) && (
-                            <i className="bi bi-check"></i>
-                          )}
-                        </button>
-                      </li>
-                      {stepItem.item !== 'TermsAndConditions' && (
-                        <li>
-                          <i className="bi bi-arrow-right-short d-block mt-1 ms-1" style={{ fontSize: "25px" }}></i>
-                        </li>
-                      )}
-                    </>
-                  ))}
-                </ul> */}
-
-                <div className="row">
-                  {activePanel !== 'SourceFieldSet' && (
-                    <div className="col-1 ps-0" style={{ marginTop: "150px" }}>
-                      <button className="float-start btn btn-secondary btn-sm" onClick={proceedPrevFieldSet}><i className="bi bi-arrow-left-short" style={{ fontSize: "18px" }}
-                      ></i> <span className="d-none d-sm-none d-md-block d-lg-block">Back</span></button>
-                    </div>
-                  )}
-                  {(activePanel === 'CourierVisitDate') && (
-                    <>
-                      <CourierVisitDate
-                        book={book}
-                        proceedNextFieldSet={proceedNextFieldSet}
-                        updateBook={updateBook}
-                        proceedPrevFieldSet={proceedPrevFieldSet}
-                        componentName={activePanel}
-                        setBook={setBook}
-                        bookItemObj={bookItemObj}
-
-                      />
-                    </>
-                  )}
-
-                  {(activePanel === 'ParcelsCount') && (
-                    <>
-                      <ParcelsCount
-                        book={book}
-                        setBook={setBook}
-                        bookItemObj={bookItemObj}
-                        proceedNextFieldSet={proceedNextFieldSet}
-                        proceedPrevFieldSet={proceedPrevFieldSet}
-                        updateBook={updateBook}
-                        componentName={activePanel}
-                      />
-                    </>
-                  )}
-
-                  {(activePanel === 'SourceFieldSet') && (
-                    <>
-                      <SourceFieldSet
-                        book={book}
-                        proceedNextFieldSet={proceedNextFieldSet}
-                        proceedPrevFieldSet={proceedPrevFieldSet}
-                        updateBook={updateBook}
-                        setBook={setBook}
-                        setCheckedAddress={setCheckedAddress}
-                        checkedAddress={checkedAddress}
-                        openEditAddressModal={openEditAddressModal}
-                        steps={Steps}
-                        componentName={activePanel}
-                      />
-                    </>
-                  )}
-
-
-
-                  {(activePanel === 'TermsAndConditions') && (
-                    <>
-                      <TermsAndConditions
-                        book={book}
-                        proceedNextFieldSet={proceedNextFieldSet}
-                        proceedPrevFieldSet={proceedPrevFieldSet}
-                        updateBook={updateBook}
-                        bookingNextStepping={bookingNextStepping}
-                        componentName={activePanel}
-                      />
-                    </>
-                  )}
-
-                  {(activePanel === 'ParcelDeminsions') && (
-                    <>
-                      <ParcelDeminsions
-                        book={book}
-                        proceedNextFieldSet={proceedNextFieldSet}
-                        proceedPrevFieldSet={proceedPrevFieldSet}
-                        updateBook={updateBook}
-                        componentName={activePanel}
-                      />
-                    </>
-                  )}
-
-                  {(activePanel === 'ReceiverDetails') && (
-                    <>
-                      <ReceiverDetails
-                        book={book}
-                        proceedNextFieldSet={proceedNextFieldSet}
-                        proceedPrevFieldSet={proceedPrevFieldSet}
-                        updateBook={updateBook}
-                        componentName={activePanel}
-                      />
-                    </>
-                  )}
-                  {(activePanel === 'CollectionType') && (
-                    <>
-                      <CollectionType
-                        book={book}
-                        setBook={setBook}
-                        proceedNextFieldSet={proceedNextFieldSet}
-                        proceedPrevFieldSet={proceedPrevFieldSet}
-                        componentName={activePanel}
-                      />
-                    </>
-                  )}
-                  {(activePanel === 'Items') && (
-                    <>
-                      <Items
-                        colors={colors}
-                        book={book}
-                        setBook={setBook}
-                        bookItemObj={bookItemObj}
-                        proceedNextFieldSet={proceedNextFieldSet}
-                        proceedPrevFieldSet={proceedPrevFieldSet}
-                        updateBook={updateBook}
-                        componentName={activePanel}
-                        addressReceivers={addressReceivers}
-                        setReceiversStart={setReceiversStart}
-                        receiversStart={receiversStart}
-                        addressReceiversLoading={addressReceiversLoading}
-                        setReceiversCountryCode={setReceiversCountryCode}
-                      />
-                    </>
-                  )}
-
-
-                </div>
-
+            {!loading && bookError && (
+              <div className="gc-alert gc-alert--warning" style={{ marginTop: "1.5rem" }}>
+                <i className="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+                {bookError}
               </div>
+            )}
 
+            {bookingSuccess && (
+              <div className="text-center py-5">
+                <div
+                  style={{
+                    width: 80,
+                    height: 80,
+                    borderRadius: "50%",
+                    background: "#198754",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: "1.5rem",
+                  }}
+                >
+                  <i className="bi bi-check-lg text-white" style={{ fontSize: "2.5rem" }}></i>
+                </div>
+                <h2 className="fw-bold mb-2">Booking Confirmed!</h2>
+                <p className="text-muted mb-1">Your booking has been created successfully.</p>
+                {!auth?.isLoggedIn && (
+                  <p className="text-muted mb-4">
+                    A confirmation email has been sent to <strong>{book?.address_obj?.email}</strong>.
+                    <br />
+                    We've also created an account for you — check your email to verify it.
+                  </p>
+                )}
+                {auth?.isLoggedIn && (
+                  <p className="text-muted mb-4">A confirmation email has been sent to your registered address.</p>
+                )}
+                <Link
+                  to={auth?.isLoggedIn ? "/dashboard/bookings" : "/"}
+                  className="btn btn-success px-4"
+                >
+                  {auth?.isLoggedIn ? "Go to My Bookings" : "Go to Homepage"}
+                </Link>
+              </div>
+            )}
+
+            {!loading && !bookError && !bookingSuccess && (
+              <>
+                {/* Step pills */}
+                <nav className="gc-book-steps" aria-label="Booking steps">
+                  {steps.map((stepItem, i) => {
+                    const done = finishedFieldSets.includes(stepItem.item);
+                    const active = activePanel === stepItem.item && !done;
+                    return (
+                      <button
+                        key={i}
+                        id={stepItem.item}
+                        type="button"
+                        className={
+                          "gc-book-step" +
+                          (active ? " gc-book-step--active" : "") +
+                          (done ? " gc-book-step--done" : "")
+                        }
+                        onClick={() => setActivePanel(stepItem.item)}
+                      >
+                        {done ? (
+                          <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
+                        ) : (
+                          <span className="gc-book-step__num">{i + 1}</span>
+                        )}
+                        <span className="gc-book-step__label">{stepItem.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {/* Step panel */}
+                <div className="gc-book-panel">
+                  {/* Back button (not on first step) */}
+                  {currentStepIndex > 0 && activePanel !== "SourceFieldSet" && (
+                    <button
+                      type="button"
+                      className="gc-book-panel__back"
+                      onClick={proceedPrevFieldSet}
+                    >
+                      <i className="bi bi-arrow-left-short" aria-hidden="true"></i> Back
+                    </button>
+                  )}
+
+                  {activePanel === "SourceFieldSet" && (
+                    <SourceFieldSet
+                      book={book}
+                      proceedNextFieldSet={proceedNextFieldSet}
+                      proceedPrevFieldSet={proceedPrevFieldSet}
+                      updateBook={updateBook}
+                      setBook={setBook}
+                      setCheckedAddress={setCheckedAddress}
+                      checkedAddress={checkedAddress}
+                      openEditAddressModal={() => setShowEditAddressModal(true)}
+                      steps={Steps}
+                      componentName={activePanel}
+                    />
+                  )}
+                  {activePanel === "CourierVisitDate" && (
+                    <CourierVisitDate
+                      book={book}
+                      proceedNextFieldSet={proceedNextFieldSet}
+                      updateBook={updateBook}
+                      proceedPrevFieldSet={proceedPrevFieldSet}
+                      componentName={activePanel}
+                      setBook={setBook}
+                      bookItemObj={bookItemObj}
+                    />
+                  )}
+                  {activePanel === "ParcelsCount" && (
+                    <ParcelsCount
+                      book={book}
+                      setBook={setBook}
+                      bookItemObj={bookItemObj}
+                      proceedNextFieldSet={proceedNextFieldSet}
+                      proceedPrevFieldSet={proceedPrevFieldSet}
+                      updateBook={updateBook}
+                      componentName={activePanel}
+                    />
+                  )}
+                  {activePanel === "ParcelDeminsions" && (
+                    <ParcelDeminsions
+                      book={book}
+                      proceedNextFieldSet={proceedNextFieldSet}
+                      proceedPrevFieldSet={proceedPrevFieldSet}
+                      updateBook={updateBook}
+                      componentName={activePanel}
+                    />
+                  )}
+                  {activePanel === "ReceiverDetails" && (
+                    <ReceiverDetails
+                      book={book}
+                      proceedNextFieldSet={proceedNextFieldSet}
+                      proceedPrevFieldSet={proceedPrevFieldSet}
+                      updateBook={updateBook}
+                      componentName={activePanel}
+                    />
+                  )}
+                  {activePanel === "CollectionType" && (
+                    <CollectionType
+                      book={book}
+                      setBook={setBook}
+                      proceedNextFieldSet={proceedNextFieldSet}
+                      proceedPrevFieldSet={proceedPrevFieldSet}
+                      componentName={activePanel}
+                    />
+                  )}
+                  {activePanel === "Items" && (
+                    <Items
+                      colors={colors}
+                      book={book}
+                      setBook={setBook}
+                      bookItemObj={bookItemObj}
+                      proceedNextFieldSet={proceedNextFieldSet}
+                      proceedPrevFieldSet={proceedPrevFieldSet}
+                      updateBook={updateBook}
+                      componentName={activePanel}
+                      addressReceivers={addressReceivers}
+                      setReceiversStart={setReceiversStart}
+                      receiversStart={receiversStart}
+                      addressReceiversLoading={addressReceiversLoading}
+                      setReceiversCountryCode={setReceiversCountryCode}
+                    />
+                  )}
+                  {activePanel === "TermsAndConditions" && (
+                    <TermsAndConditions
+                      book={book}
+                      proceedNextFieldSet={proceedNextFieldSet}
+                      proceedPrevFieldSet={proceedPrevFieldSet}
+                      updateBook={updateBook}
+                      bookingNextStepping={bookingNextStepping}
+                      componentName={activePanel}
+                    />
+                  )}
+                </div>
+              </>
             )}
           </div>
         </div>
         <ClientFooter />
       </main>
+
       {addresses && (
         <EditAddressModal
           addresses={addresses}
           showEditAddressModal={showEditAddressModal}
-          closeEditAddressModal={closeEditAddressModal}
+          closeEditAddressModal={() => setShowEditAddressModal(false)}
           filteredCountryList={filteredCountryList}
           onTodoChange={onTodoChange}
-          updateAddress={updateAddress}
-          openEditAddressModal={openEditAddressModal}
+          updateAddress={handleNewAddress}
+          openEditAddressModal={() => setShowEditAddressModal(true)}
           addressIsSaving={addressIsSaving}
         />
       )}
-
     </>
   );
 };

@@ -7,9 +7,20 @@ import { Util } from "../../utils";
 import { Button, Modal } from "react-bootstrap";
 
 // import StickyBox from "react-sticky-box";
+
+const track = (name) => {
+  if (typeof window !== "undefined") {
+    window.__rc = window.__rc || {};
+    window.__rc[name] = (window.__rc[name] || 0) + 1;
+    if (window.__rc[name] > 15) {
+      console.error(`LOOP: ${name} rendered ${window.__rc[name]} times`, new Error().stack);
+    }
+  }
+};
+
 const ClientNavbar = () => {
+  track("ClientNavbar");
   const location = useLocation();
-  const { hash } = useLocation();
   const { logout } = useLogout();
   const {
     // auth: { isLoggedIn, accountType },
@@ -19,11 +30,8 @@ const ClientNavbar = () => {
   const isLoggedIn = auth.isLoggedIn;
   const accountType = auth.accountType;
   const [shopSoon, setShoopSonn] = useState(false);
-  const [isLoggedInClient, setIsClient] = useState(false);
+  const isLoggedInClient = isLoggedIn && accountType === "CLIENT";
   const history = useHistory();
-  useEffect(() => {
-    setIsClient(isLoggedIn && accountType === "CLIENT");
-  }, [isLoggedIn, accountType]);
 
   const [collapseShow, setCollapseShop] = useState(false);
 
@@ -52,10 +60,10 @@ const ClientNavbar = () => {
             <Link className={"gc-navbar__link" + (Util.checkIsActive(location, "/home") ? " gc-navbar__link--active" : "")} to="/home">
               <i className="bi bi-house-door me-1"></i> Home
             </Link>
-            <Link className={"gc-navbar__link" + (Util.checkIsActive(location, "/book") || hash === '#booking' ? " gc-navbar__link--active" : "")} to="/home#booking">
+            <Link className={"gc-navbar__link" + (Util.checkIsActive(location, "/book") ? " gc-navbar__link--active" : "")} to="/book">
               Booking
             </Link>
-            <Link className={"gc-navbar__link" + (Util.checkIsActive(location, "/tracking") || hash === '#tracking' ? " gc-navbar__link--active" : "")} to="/home#tracking">
+            <Link className={"gc-navbar__link" + (Util.checkIsActive(location, "/track") ? " gc-navbar__link--active" : "")} to="/track">
               Tracking
             </Link>
             <Link className={"gc-navbar__link" + (Util.checkIsActive(location, "/about") ? " gc-navbar__link--active" : "")} to="/about">
@@ -127,10 +135,10 @@ const ClientNavbar = () => {
               <Link className="gc-navbar__mobile-link" to="/home" onClick={() => setCollapseShop(false)}>
                 <i className="bi bi-house-door gc-navbar__mobile-icon"></i> Home
               </Link>
-              <Link className="gc-navbar__mobile-link" to="/home#booking" onClick={() => setCollapseShop(false)}>
+              <Link className="gc-navbar__mobile-link" to="/book" onClick={() => setCollapseShop(false)}>
                 <i className="bi bi-box-seam gc-navbar__mobile-icon"></i> Booking
               </Link>
-              <Link className="gc-navbar__mobile-link" to="/home#tracking" onClick={() => setCollapseShop(false)}>
+              <Link className="gc-navbar__mobile-link" to="/track" onClick={() => setCollapseShop(false)}>
                 <i className="bi bi-geo-alt gc-navbar__mobile-icon"></i> Tracking
               </Link>
               <Link className="gc-navbar__mobile-link" to="/about" onClick={() => setCollapseShop(false)}>

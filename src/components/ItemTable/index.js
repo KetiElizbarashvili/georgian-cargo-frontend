@@ -43,8 +43,10 @@ function ItemTable() {
     const [getItem] = useRequest(getItemReq);
     const [data, setData] = useState(null);
     const [sendingStripeLink, setSendingStripeLink] = useState(false);
+    const [stripeLinkSent, setStripeLinkSent] = useState(false);
     const [showCargoNoteModal, setShowCargoNoteModal] = useState(false);
     const [sendingStripeLinkAll, setSendingStripeLinkAll] = useState(false);
+    const [stripeLinkAllSent, setStripeLinkAllSent] = useState(false);
     const [payPrcls] = useRequest(PayParcels);
     const [updatingAddress, setUpdatingAddress] = useState(false);
     const [toUpdate, setToUpdate] = useState({
@@ -89,22 +91,25 @@ function ItemTable() {
 
     const sendStripeCheckoutLinkAll = () => {
         setSendingStripeLinkAll(true);
+        setStripeLinkAllSent(false);
         let ids = data.checkouts.map(i => i.invoice_id);
         payPrcls({ invoice_ids: ids, payment_method: 'ONLINE' })
             .then((response) => {
                 setSendingStripeLinkAll(false);
-                toast.success("Sent!", toastOptions)
+                setStripeLinkAllSent(true);
+                toast.success("Sent!", toastOptions);
             });
     };
 
     const sendStripeCheckoutLink = () => {
         setSendingStripeLink(true);
+        setStripeLinkSent(false);
         let ids = [data.invoice.id];
         payPrcls({ invoice_ids: ids, payment_method: 'ONLINE' })
             .then((response) => {
                 setSendingStripeLink(false);
-                console.log(response);
-                toast.success("Sent!", toastOptions)
+                setStripeLinkSent(true);
+                toast.success("Sent!", toastOptions);
             });
     };
 
@@ -303,11 +308,17 @@ function ItemTable() {
                                     <button
                                         onClick={() => sendStripeCheckoutLink()}
                                         disabled={sendingStripeLink}
-                                        className='btn-sm p-2 btn btn-outline-dark me-2'><i className="bi bi-envelope"></i> Send Payment Link</button>
+                                        className={`btn-sm p-2 btn me-2 ${stripeLinkSent ? 'btn-success' : 'btn-outline-dark'}`}>
+                                        <i className={`bi ${stripeLinkSent ? 'bi-check-lg' : 'bi-envelope'}`}></i>
+                                        {' '}{stripeLinkSent ? 'Payment Link Sent!' : 'Send Payment Link'}
+                                    </button>
                                     <button
                                         disabled={sendingStripeLinkAll}
                                         onClick={() => sendStripeCheckoutLinkAll()}
-                                        className='btn-sm p-2 btn btn-outline-dark me-2'><i className="bi bi-envelope"></i> Send Checkout Payment Link</button>
+                                        className={`btn-sm p-2 btn me-2 ${stripeLinkAllSent ? 'btn-success' : 'btn-outline-dark'}`}>
+                                        <i className={`bi ${stripeLinkAllSent ? 'bi-check-lg' : 'bi-envelope'}`}></i>
+                                        {' '}{stripeLinkAllSent ? 'Checkout Link Sent!' : 'Send Checkout Payment Link'}
+                                    </button>
                                 </div>
                             )}
                         </div>

@@ -1,94 +1,46 @@
-import { Link } from "react-router-dom";
-import { useForm, Controller } from "react-hook-form";
-import Select from 'react-select';
-import BookStepButtons from "./BookStepButtons";
+import { useForm } from "react-hook-form";
 
-const ParcelDeminsions = ({ book, proceedNextFieldSet, proceedPrevFieldSet, updateBook, componentName }) => {
-  const { register, control, handleSubmit, formState: { errors } } = useForm();
+const fields = [
+  { id: "parcels_weight", label: "Weight", placeholder: "e.g. 15 kg", hint: "Approximate total weight" },
+  { id: "parcels_deminsions", label: "Dimensions", placeholder: "e.g. 40×30×20 cm", hint: "Width × Length × Height" },
+  { id: "parcels_content", label: "Content & value", placeholder: "e.g. clothes, 300 GBP", hint: "What's inside and its market value" },
+];
+
+const ParcelDeminsions = ({ book, proceedNextFieldSet, updateBook }) => {
+  const { register, handleSubmit, formState: { errors } } = useForm();
 
   return (
-    <>
-      <div className="col-10">
+    <div className="gc-book-step-panel">
+      <div className="gc-book-step-panel__header">
+        <h3 className="gc-book-step-panel__title">Parcel details</h3>
+        <p className="gc-book-step-panel__hint">Enter the approximate weight, dimensions and contents.</p>
+      </div>
 
-        <fieldset>
-          <div className="card d-block text-center">
-            <div className="card-header bg-primary text-white text-start d-inline-block w-100 p-3">
-              <h4 className="text-white d-block w-100">Write the exact or approximate weight of the parcel</h4>
-              <span className="text-white float-start">
-                as much weight as parcels, each weight independently
-              </span>
-            </div>
-            <div className="card-body text-center">
-              <div className="form-group">
-                <label for="parcels_weight">Parcel(s) Weight</label>
-                <input type="text" className="form-control" id="parcels_weight" placeholder="ex. 15kg"
-                  value={book.parcels_weight}
-                  {...register("parcels_weight", {
-                    required: {
-                      value: true,
-                      message: "This field is required"
-                    },
-                    maxLength: {
-                      value: 255,
-                      message: "Too Many Characters. maximum: 255"
-                    }
-                  })}
-                  onChange={({ target: { value } }) => { updateBook('parcels_weight', value) }}
-
-                />
-                {errors.parcels_weight?.message && <p className="text-danger d-block w-full">{errors.parcels_weight?.message}</p>}
-              </div>
-              <div className="form-group">
-                <label for="parcels_deminsions">Parcel(s) Deminsions</label>
-                <input type="text" className="form-control" id="parcels_deminsions" placeholder="ex. 1ftx2ft"
-                  value={book.parcels_deminsions}
-                  {...register("parcels_deminsions", {
-                    required: {
-                      value: true,
-                      message: "This field is required"
-                    },
-                    maxLength: {
-                      value: 255,
-                      message: "Too Many Characters. maximum: 255"
-                    }
-                  })}
-                  onChange={({ target: { value } }) => { updateBook('parcels_deminsions', value) }}
-                />
-                {errors.parcels_deminsions?.message && <p className="text-danger d-block w-full">{errors.parcels_deminsions?.message}</p>}
-              </div>
-              <div className="form-group">
-                <label for="parcels_content">Parcel(s) Content and Parcel(s) Value</label>
-                <input type="text" className="form-control" id="parcels_content" placeholder="ex. clothes, 300GBP"
-                  value={book.parcels_content}
-                  {...register("parcels_content", {
-                    required: {
-                      value: true,
-                      message: "This field is required"
-                    },
-                    maxLength: {
-                      value: 255,
-                      message: "Too Many Characters. maximum: 255"
-                    }
-                  })}
-                  onChange={({ target: { value } }) => { updateBook('parcels_content', value) }}
-                />
-                {errors.parcels_content?.message && <p className="text-danger d-block w-full">{errors.parcels_content?.message}</p>}
-              </div>
-            </div>
-            <BookStepButtons
-              handleSubmit={handleSubmit}
-              proceedNextFieldSet={proceedNextFieldSet}
-              proceedPrevFieldSet={proceedPrevFieldSet}
-              componentName={componentName}
+      <form className="gc-form" onSubmit={(e) => e.preventDefault()}>
+        {fields.map(({ id, label, placeholder, hint }) => (
+          <div className="gc-form__field" key={id}>
+            <label className="gc-form__label" htmlFor={id}>{label}</label>
+            <input
+              type="text"
+              id={id}
+              className={"gc-form__input" + (errors[id] ? " gc-form__input--error" : "")}
+              placeholder={placeholder}
+              value={book[id] || ""}
+              {...register(id, { required: "Required", maxLength: { value: 255, message: "Max 255 chars" } })}
+              onChange={({ target: { value } }) => updateBook(id, value)}
             />
+            {hint && <span className="gc-form__hint">{hint}</span>}
+            {errors[id] && <span className="gc-form__error">{errors[id].message}</span>}
           </div>
-        </fieldset>
+        ))}
+      </form>
+
+      <div className="gc-book-step-panel__footer">
+        <button type="button" className="gc-btn gc-btn--primary" onClick={handleSubmit(proceedNextFieldSet)}>
+          Next <i className="bi bi-arrow-right-short" aria-hidden="true"></i>
+        </button>
       </div>
-      <div className="col-1 align-self-center ps-0">
-        <button className="btn btn-success btn-sm" onClick={handleSubmit(proceedNextFieldSet)}><span className="d-none d-sm-none d-md-block d-lg-block">Next</span> <i className="bi bi-arrow-right-short" style={{ fontSize: "18px" }}
-        ></i></button>
-      </div>
-    </>
+    </div>
   );
 };
 

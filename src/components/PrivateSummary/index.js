@@ -139,7 +139,15 @@ export const PrivateSummary = () => {
 
     return (
         <>
-            <Row className={"mb-3"}>
+            <div className="gc-admin-page-header">
+                <div className="gc-admin-page-header__info">
+                    <h1 className="gc-admin-page-header__title">Summary</h1>
+                    <p className="gc-admin-page-header__desc">Statistics and performance overview</p>
+                </div>
+            </div>
+
+            <div className="gc-admin-filter">
+            <Row className={"mb-2"}>
                 <Col xs={6} md={4} lg={2}>
                     <label htmlFor="paymentFilter">Payment status</label>
                     <select className={"form-control"} id="paymentFilter"
@@ -243,7 +251,7 @@ export const PrivateSummary = () => {
                     </ButtonGroup>
                 </Col>
             </Row>
-            <hr />
+            </div>
 
             <div className="row">
                 <div className="alert alert-info p-1 text-center" style={{ fontSize: "14px" }}>

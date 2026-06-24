@@ -1,231 +1,133 @@
-import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import BookStepButtons from "./BookStepButtons";
 import { useEffect, useState } from "react";
 
-
-const ParcelsCountList = [
-  { value: "1", label: "One 1" },
-  { value: "2", label: "Two 2" },
-  { value: "3", label: "Three 3" },
-  { value: "4", label: "four 4" },
-  { value: "5", label: "more" },
-
-];
-
-const CourierVisitDate = ({ book, setBook, bookItemObj, proceedNextFieldSet, proceedPrevFieldSet, updateBook, componentName }) => {
-  const { register, setValue, getValues, control, handleSubmit, formState: { errors } } = useForm();
-  const [showModal, setShowModal] = useState(true);
-  const validDate = (someDate) => {
-    return new Date(someDate).setHours(24, 0, 0, 0) > new Date().setHours(0, 0, 0, 0);
-  }
+const CourierVisitDate = ({ book, setBook, bookItemObj, proceedNextFieldSet, updateBook }) => {
+  const { register, setValue, handleSubmit, formState: { errors } } = useForm();
+  const [showInfo, setShowInfo] = useState(true);
+  const [atLeastOneSelected, setAtLeastOneSelected] = useState(true);
 
   useEffect(() => {
     setValue("parcels_count", book.items.length);
   }, [book.items]);
 
-  const updateBookItemsCount = (val) => {
-    if (val === '-') {
+  const validDate = (d) => new Date(d).setHours(24, 0, 0, 0) > new Date().setHours(0, 0, 0, 0);
+
+  const updateCount = (delta) => {
+    if (delta === "-") {
       setBook({ ...book, items: book.items.slice(0, -1) });
-    }
-    else if (val.toString() === '+') {
+    } else {
       const obj = JSON.parse(JSON.stringify(bookItemObj));
       obj.item.id = book.items.length + 1;
       setBook({ ...book, items: [...book.items, obj] });
     }
-
-    // (parseInt(book.parcels_count) - 1 < 2 ? 1 : parseInt(book.parcels_count) - 1)
-    // const obj = JSON.parse(JSON.stringify(bookItemObj));
-    // obj.item.id = book.items.length + 1;
-    // setBook({ ...book, items: [...book.items, obj] });
   };
 
-  const [atLeastOneSelected, setAtLeastOneSelected] = useState(true);
-  const handleCheckClickDropOff = (e) => {
-    setBook({ ...book, drop_off: 1, home_collection: 0 });
-  }
-
-  const handleCheckClickHomeCollection = (e) => {
-    setBook({ ...book, home_collection: 1, drop_off: 0 });
-  }
-
   return (
-    <>
-      <div className="col-10">
-        <fieldset>
-          <div className="card text-center">
-            <div className="card-header text-white bg-primary text-start d-inline-block w-100 p-3">
-              <a data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
-                <div className="row">
-                  <div className="col-10">
-                    <h4 className="text-white d-block w-100">Courier visit date, Parcels count and Service.</h4>
-                  </div>
-                  <div className="col-1">
-                    <i className="bi bi-chevron-double-down float-end text-dark"></i>
-                  </div>
-                </div>
-
-              </a>
-              <div class="collapse" id="collapseExample">
-
-                <small className="text-white float-start">
-                  It is preferable to book the courier the day before visit.
-                </small>
-                <small className="text-white float-start">
-                  <b>Home collection</b> when courier visits to your address
-                  or <b>Drop Off</b> when you will deliver your parcels to our office.
-                </small>
-              </div>
-            </div>
-            <div className="card-body text-center ps-2 pe-2 pt-2">
-              <div className="row">
-                <div className="col-12 col-lg-4">
-                  <p className="card-text">Pick courier visit date</p>
-                  <input
-                    style={{ width: "200px" }}
-                    type={"date"} id="visit_date"
-                    className={"form-control d-inline-block"}
-                    value={book.visit_date}
-                    {...register("visit_date", {
-                      required: {
-                        value: true,
-                        message: "This field is required"
-                      },
-                      maxLength: {
-                        value: 255,
-                        message: "Too Many Characters. maximum: 255"
-                      },
-                      validate: value => validDate(value) || 'This date is in past.',
-                    })}
-                    onChange={({ target: { value } }) => { updateBook('visit_date', value) }} />
-                  {errors.visit_date?.message && <p className="text-danger d-block w-full">{errors.visit_date?.message}</p>}
-                  <hr />
-                </div>
-                <div className="col-12 col-lg-4">
-                  <p className="card-text">How many parcels you got?</p>
-
-                  <div className="input-group mb-3 mx-auto"
-                    style={{ width: "250px" }}
-                  >
-                    <div className="input-group-prepend">
-                      <button className="btn btn-secondary" type="button"
-                        onClick={() => updateBookItemsCount('-')}
-                      >-</button>
-                    </div>
-                    <input
-                      type="text"
-                      className={"form-control " + (errors.parcels_count ? 'border rounded border-danger' : '')}
-                      name="parcels_count"
-                      value={book.items.length}
-                      // defaultValue={book.items.length}
-                      disabled={true}
-                      {...register("parcels_count", {
-                        required: {
-                          value: true,
-                          message: "This field is required"
-                        },
-                        valueAsNumber: {
-                          value: true,
-                          message: "Value must be number",
-                        },
-                        validate: value => value > 0 || "Count must be at least 1"
-                      })}
-                      onChange={e => setValue("parcels_count", book.items.length)}
-                      id="parcels_count" placeholder="Ex: 5" aria-label="Parcels Count"
-                    />
-                    <div className="input-group-append">
-                      <button className="btn btn-secondary" type="button"
-                        onClick={() => updateBookItemsCount('+')}
-                      >+</button>
-                    </div>
-                  </div>
-                  {errors.parcels_count?.message && <p className="text-danger d-block w-full">{errors.parcels_count?.message}</p>}
-                  <hr />
-                </div>
-                <div className="col-12 col-lg-4">
-                  <div className="row">
-                    <div className="col-sm-6 mx-auto">
-
-                      <div class="form-check">
-                        <input
-                          onClick={(e) => handleCheckClickDropOff(e)}
-                          class="form-check-input" type="radio"
-                          name="home_collection"
-                          id="flexRadioDefault1" checked={book.drop_off} />
-                        <label class="form-check-label" for="flexRadioDefault1">
-                          Drop Off
-                        </label>
-                      </div>
-                      <div class="form-check">
-                        <input
-                          onClick={(e) => handleCheckClickHomeCollection(e)}
-                          class="form-check-input" type="radio"
-                          name="home_collection"
-                          id="flexRadioDefault2"
-                          checked={book.home_collection} />
-                        <label class="form-check-label" for="flexRadioDefault2">
-                          Home Collection
-                        </label>
-                      </div>
-
-                      {/* <label
-                        className={"btn ms-2 " + (book.home_collection === 1 ? "btn-secondary" : "btn-outline-primary")}>
-                        <input type="checkbox"
-                          name="home_collection"
-                          checked={book.home_collection}
-                          onChange={(e) => handleCheckClickHomeCollection(e)}
-                        /> Home Collection
-                      </label>
-
-                      <label className={"btn ms-2 " + (book.drop_off === 1 ? "btn-secondary" : "btn-outline-primary")}
-                      >
-                        <input type="checkbox"
-                          name="home_collection"
-                          checked={book.drop_off}
-                          onChange={(e) => handleCheckClickDropOff(e)}
-                        /> Drop Off
-                      </label> */}
-
-
-                    </div>
-                  </div>
-                  {!atLeastOneSelected && <p className="text-danger d-block w-full">You need to check on option.</p>}
-                </div>
-              </div>
-
-
-
-            </div>
-            {/* <BookStepButtons
-              handleSubmit={handleSubmit}
-              proceedNextFieldSet={proceedNextFieldSet}
-              proceedPrevFieldSet={proceedPrevFieldSet}
-              componentName={componentName}
-            /> */}
-          </div>
-          <div className={"modal fade " + (showModal ? 'show d-block' : 'd-none')} id="visitdatemodal" tabindex="-1" aria-labelledby="visitdatemodalLabel" aria-hidden="true">
-            <div className="modal-dialog shadow-lg ">
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h1 className="modal-title fs-5" id="visitdatemodalLabel">Information</h1>
-                  <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" onClick={() => setShowModal(false)}></button>
-                </div>
-                <div className="modal-body">
-                  Be aware. agent will contact you and inform about visiting date.
-                </div>
-                <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" data-bs-dismiss="modal" onClick={() => setShowModal(false)}>Okey</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </fieldset>
+    <div className="gc-book-step-panel">
+      <div className="gc-book-step-panel__header">
+        <h3 className="gc-book-step-panel__title">Visit date, parcel count & service</h3>
+        <p className="gc-book-step-panel__hint">
+          It's best to book the day before. Choose home collection or drop-off.
+        </p>
       </div>
-      <div className="col-1 ps-0 ms-n3 ms-lg-0 me-lg-n6" style={{ marginTop: "150px" }}>
-        <button className="btn btn-success btn-sm" onClick={handleSubmit((book.home_collection || book.drop_off) ? proceedNextFieldSet : () => setAtLeastOneSelected(false))}><span className="d-none d-sm-none d-md-block d-lg-block">Next</span> <i className="bi bi-arrow-right-short" style={{ fontSize: "18px" }}
-        ></i></button>
+
+      {showInfo && (
+        <div className="gc-alert gc-alert--info" style={{ marginBottom: "1.25rem" }}>
+          <i className="bi bi-info-circle me-2" aria-hidden="true"></i>
+          Our agent will contact you to confirm the exact visit time.
+          <button type="button" className="gc-alert__dismiss" onClick={() => setShowInfo(false)} aria-label="Dismiss">
+            <i className="bi bi-x" aria-hidden="true"></i>
+          </button>
+        </div>
+      )}
+
+      <div className="gc-book-step-panel__grid">
+        {/* Date */}
+        <div className="gc-form__field">
+          <label className="gc-form__label" htmlFor="visit_date">Courier visit date</label>
+          <input
+            type="date"
+            id="visit_date"
+            className={"gc-form__input" + (errors.visit_date ? " gc-form__input--error" : "")}
+            value={book.visit_date?.slice(0, 10) || ""}
+            {...register("visit_date", {
+              required: "Required",
+              validate: (v) => validDate(v) || "Date must be in the future",
+            })}
+            onChange={({ target: { value } }) => updateBook("visit_date", value)}
+          />
+          {errors.visit_date && <span className="gc-form__error">{errors.visit_date.message}</span>}
+        </div>
+
+        {/* Parcel count */}
+        <div className="gc-form__field">
+          <label className="gc-form__label" htmlFor="parcels_count">Number of parcels</label>
+          <div className="gc-book-counter">
+            <button type="button" className="gc-book-counter__btn" onClick={() => updateCount("-")}>−</button>
+            <input
+              type="text"
+              id="parcels_count"
+              className="gc-book-counter__input"
+              value={book.items.length}
+              readOnly
+              {...register("parcels_count", {
+                required: true,
+                validate: (v) => v > 0 || "At least 1 parcel required",
+              })}
+              onChange={() => setValue("parcels_count", book.items.length)}
+            />
+            <button type="button" className="gc-book-counter__btn" onClick={() => updateCount("+")}>+</button>
+          </div>
+          {errors.parcels_count && <span className="gc-form__error">At least 1 parcel required</span>}
+        </div>
+
+        {/* Service type */}
+        <div className="gc-form__field">
+          <label className="gc-form__label">Service type</label>
+          <div className="gc-book-service-opts">
+            <label className={"gc-book-service-opt" + (book.drop_off === 1 ? " gc-book-service-opt--active" : "")}>
+              <input
+                type="radio"
+                name="service_type"
+                checked={book.drop_off === 1}
+                onChange={() => setBook({ ...book, drop_off: 1, home_collection: 0 })}
+                className="gc-sr-only"
+              />
+              <i className="bi bi-building" aria-hidden="true"></i>
+              <span>Drop Off</span>
+              <small>You bring parcels to our office</small>
+            </label>
+            <label className={"gc-book-service-opt" + (book.home_collection === 1 ? " gc-book-service-opt--active" : "")}>
+              <input
+                type="radio"
+                name="service_type"
+                checked={book.home_collection === 1}
+                onChange={() => setBook({ ...book, home_collection: 1, drop_off: 0 })}
+                className="gc-sr-only"
+              />
+              <i className="bi bi-house-door" aria-hidden="true"></i>
+              <span>Home Collection</span>
+              <small>Courier visits your address</small>
+            </label>
+          </div>
+          {!atLeastOneSelected && (
+            <span className="gc-form__error">Please select a service type</span>
+          )}
+        </div>
       </div>
-    </>
+
+      <div className="gc-book-step-panel__footer">
+        <button
+          type="button"
+          className="gc-btn gc-btn--primary"
+          onClick={handleSubmit(
+            (book.home_collection || book.drop_off) ? proceedNextFieldSet : () => setAtLeastOneSelected(false)
+          )}
+        >
+          Next <i className="bi bi-arrow-right-short" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
   );
 };
 

@@ -3,8 +3,6 @@ import { ClientNavbar } from "components/Navbar";
 import React, { useEffect, lazy, Suspense } from "react";
 import { Redirect, Route, Switch, useLocation } from "react-router-dom";
 import { ClientFooter } from "../components/Footer";
-import { AuthContext } from "context";
-import { useContext } from "react";
 import { useCookies } from "react-cookie";
 import { ClientProtectedRoute } from "components/ClientProtectedRoute.js";
 
@@ -20,6 +18,8 @@ const ClientAddress       = lazy(() => import("components/ClientAddress/ClientAd
 const ContactUs           = lazy(() => import("components/ContactUs/ContactUs"));
 const About               = lazy(() => import("components/About/About"));
 const BookCourier         = lazy(() => import("components/BookCourier/BookCourier"));
+const BookPage            = lazy(() => import("components/Pages/BookPage"));
+const TrackPage           = lazy(() => import("components/Pages/TrackPage"));
 const ClientBookings      = lazy(() => import("components/ClientBookings/ClientBookings"));
 const VerifyCustomer      = lazy(() => import("components/VerifyCustomer/VerifyCustomer"));
 const PrivacyPolicy       = lazy(() => import("components/PrivacyPolicy/PrivacyPolicy"));
@@ -28,16 +28,14 @@ const ClientCoupons       = lazy(() => import("components/ClientCoupons"));
 const Loyalty             = lazy(() => import("components/Loyalty"));
 
 const ClientRoutes = () => {
-  const { auth, setAuth } = useContext(AuthContext);
-  const [cookies, setCookie, removeCookie] = useCookies(['parcelsCart']);
+  const [,, removeCookie] = useCookies(['parcelsCart']);
   const location = useLocation();
 
-  const clearCookiesAfterCartPay = () => {
-  };
   useEffect(() => {
     if (location.pathname === '/payment-success') {
       removeCookie('parcelsCart', { path: '/' });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -47,12 +45,15 @@ const ClientRoutes = () => {
       <Route path="(.+)/login" component={LoginModal} />
       <Route path="(.+)/register" component={RegisterModal} />
 
-      <Suspense fallback={<div style={{ textAlign: "center", padding: "40px" }}>Loading...</div>}>
+      <Suspense fallback={<div className="gc-page-loading"><span className="gc-page-loading__spinner"></span></div>}>
       <Switch>
         {/* <Route path="/login" component={LoginPage} />
         <Route path="/register" component={RegisterPage} /> */}
         <Route path="/contact-us" component={ContactUs} />
         <Route path="/about" component={About} />
+        <Route path="/book" component={BookPage} />
+        <Route path="/track/:trackingNumber" component={TrackPage} />
+        <Route path="/track" component={TrackPage} />
         <Route path="/privacy-policy" component={PrivacyPolicy} />
         <Route path="/forgot-password" component={ForgotPasswordForm} />
         <Route path="/dashboard/cargos" children={<ClientProtectedRoute component={PrivateCargoTable} />} />
@@ -99,36 +100,42 @@ const ClientRoutes = () => {
 
         <Route
           path="/payment-success"
-          render={() => {
-            return (
-              <>
-                <h1 style={{ textAlign: "center", margin: "20px" }}>
-                  Payment successful!
-                </h1>
-                <h4 style={{ textAlign: "center" }}>
-                  Please check your email for confirmation
-                </h4>
-                <ClientFooter />
-              </>
-            );
-          }}
+          render={() => (
+            <>
+              <main className="gc-status-page">
+                <div className="gc-status-page__inner">
+                  <div className="gc-status-page__icon gc-status-page__icon--success">
+                    <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  </div>
+                  <h1 className="gc-status-page__title">Payment successful!</h1>
+                  <p className="gc-status-page__body">Please check your email for confirmation.</p>
+                  <a href="/dashboard/cargos" className="gc-btn gc-btn--primary">View my parcels</a>
+                </div>
+              </main>
+              <ClientFooter />
+            </>
+          )}
         />
         <Route
           path="/payment-error"
-          render={() => {
-            return (
-              <>
-                <h1 style={{ textAlign: "center", margin: "20px" }}>
-                  Payment cancelled!
-                </h1>
-                <h2 style={{ textAlign: "center" }}>
-                  If you think this is an error, please contact system
-                  administrator
-                </h2>
-                <ClientFooter />
-              </>
-            );
-          }}
+          render={() => (
+            <>
+              <main className="gc-status-page">
+                <div className="gc-status-page__inner">
+                  <div className="gc-status-page__icon gc-status-page__icon--error">
+                    <i className="bi bi-x-circle-fill" aria-hidden="true"></i>
+                  </div>
+                  <h1 className="gc-status-page__title">Payment cancelled</h1>
+                  <p className="gc-status-page__body">
+                    If you think this is an error, please{" "}
+                    <a href="/contact-us" className="gc-auth-form__link">contact us</a>.
+                  </p>
+                  <a href="/dashboard/cart" className="gc-btn gc-btn--primary">Back to cart</a>
+                </div>
+              </main>
+              <ClientFooter />
+            </>
+          )}
         />
         <Route path="/404" status={404} component={NotFoundPage} />
         <Route exact path="/">

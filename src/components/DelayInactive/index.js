@@ -68,8 +68,16 @@ const DelayInactive = () => {
         getData();
     }, [req.start]);
     return (
-        <div className="row">
-            <Row className={"mb-3"}>
+        <div>
+            <div className="gc-admin-page-header">
+                <div className="gc-admin-page-header__info">
+                    <h1 className="gc-admin-page-header__title">Inactive / Delayed</h1>
+                    <p className="gc-admin-page-header__desc">Inactive clients and delayed shipments</p>
+                </div>
+            </div>
+
+            <div className="gc-admin-filter mb-3">
+            <Row className={"mb-0"}>
                 <Col xs={12} md={2} lg={2}>
                     <label htmlFor="dateFrom">Inactive For:</label>
                     <input type={"text"} id="time" className={"form-control"} value={req.time} onChange={({ target: { value } }) => { setReq({ ...req, time: value }) }} />
@@ -99,10 +107,11 @@ const DelayInactive = () => {
                 <Col xs={12} md={2}>
                     <label>&nbsp;</label>
                     <ButtonGroup className={"d-flex align-items-end"}>
-                        <Button variant={"primary"} block onClick={() => getData()}>Filter</Button>
+                        <Button variant={"primary"} block onClick={() => getData()}>Apply</Button>
                     </ButtonGroup>
                 </Col>
             </Row>
+            </div>
             <ul className="nav nav-tabs" id="myTab" role="tablist">
                 {(isAdmin || isSubAdmin || viewInactive) && (
                     <li className="nav-item" role="presentation">

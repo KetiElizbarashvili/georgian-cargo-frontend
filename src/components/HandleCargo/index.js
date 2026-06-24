@@ -106,16 +106,26 @@ export const HandleCargo = () => {
 
     return (
         <>
-            <div className="text-center">
+            <div className="gc-admin-page-header">
+                <div className="gc-admin-page-header__info">
+                    <h1 className="gc-admin-page-header__title">Handle Cargo</h1>
+                    <p className="gc-admin-page-header__desc">Scan or type tracking numbers to update cargo status</p>
+                </div>
+            </div>
+
+            <div className="gc-admin-card mb-3">
+                <div className="gc-admin-card__body">
+                <div className="text-center">
                 <button
                     onClick={() => (setScaning(!scaning), typing ? setTyping(false) : '')}
-                    style={{ fontSize: "20px" }}
-                    className="btn btn-dark p-4 mb-2 me-2"><i className="bi bi-camera"></i> Scan Barcode</button>
-                {'- '}
+                    className={"btn me-2 " + (scaning ? "btn-dark" : "btn-secondary")}>
+                    <i className="bi bi-camera me-1"></i>Scan Barcode
+                </button>
                 <button
                     onClick={() => (setTyping(!typing), scaning ? setScaning(false) : '')}
-                    style={{ fontSize: "20px" }}
-                    className="btn btn-light p-4 mb-2"><i className="bi bi-pen"></i> Type Tracking</button>
+                    className={"btn " + (typing ? "btn-dark" : "btn-secondary")}>
+                    <i className="bi bi-pen me-1"></i>Type Tracking
+                </button>
                 {typing && (
                     <>
                         <div className="input-group mb-3">
@@ -153,14 +163,17 @@ export const HandleCargo = () => {
                         }}
                     />
                 )}
-                <h1>{barCode}</h1>
+                {barCode && <p className="text-center fw-bold mt-2">{barCode}</p>}
             </div>
+            </div>
+            </div>
+
             {warning !== null && (
-                <div className="alert bg-warning">{warning}</div>
+                <div className="alert alert-warning">{warning}</div>
             )}
             {(trackings && trackings.length) > 0 ? (
                 <table className="table table-bordered table-striped">
-                    <thead className="table-primary">
+                    <thead>
                         <tr>
                             <th scope="col">#</th>
                             <th scope="col">Tracking</th>
@@ -192,37 +205,20 @@ export const HandleCargo = () => {
                     No trackings selected, Toggle camera to start scanning
                 </div>
             )}
-            <div className="text-center">
-                <button
-                    onClick={() => handleProcessItems('PICKUP')}
-                    disabled={processing || trackings.length < 1}
-                    className="btn btn-dark me-2 mt-2"
-                >PICKUP</button>
-                <button
-                    onClick={() => handleProcessItems('PROCESS')}
-                    disabled={processing || trackings.length < 1}
-                    className="btn btn-dark me-2 mt-2"
-                >PROCESS</button>
-                <button
-                    onClick={() => handleProcessItems('TRANSIT')}
-                    disabled={processing || trackings.length < 1}
-                    className="btn btn-dark me-2 mt-2"
-                >TRANSIT</button>
-                <button
-                    onClick={() => handleProcessItems('ARRIVE')}
-                    disabled={processing || trackings.length < 1}
-                    className="btn btn-dark me-2 mt-2"
-                >ARRIVE</button>
-                <button
-                    onClick={() => handleProcessItems('RECEIVE')}
-                    disabled={processing || trackings.length < 1}
-                    className="btn btn-dark me-2 mt-2"
-                >RECEIVE</button>
-                <button
-                    onClick={() => handleProcessItems('DELAY')}
-                    disabled={processing || trackings.length < 1}
-                    className="btn btn-dark me-2 mt-2"
-                >DELAY</button>
+            <div className="gc-admin-toolbar mt-3">
+                {['PICKUP','PROCESS','TRANSIT','ARRIVE','RECEIVE','DELAY'].map(action => (
+                    <button
+                        key={action}
+                        onClick={() => handleProcessItems(action)}
+                        disabled={processing || trackings.length < 1}
+                        className="btn btn-dark btn-sm"
+                    >{action}</button>
+                ))}
+                {trackings.length > 0 && (
+                    <span className="ms-2 text-muted" style={{ fontSize: "0.8rem" }}>
+                        {trackings.length} item{trackings.length !== 1 ? 's' : ''} selected
+                    </span>
+                )}
             </div>
 
             <Modal

@@ -315,7 +315,13 @@ ol.carousel-indicators > li {
                     </Modal>
                 </>
             )}
-            <h1>Items</h1>
+            <div className="gc-admin-page-header">
+                <div className="gc-admin-page-header__info">
+                    <h1 className="gc-admin-page-header__title">Items</h1>
+                    <p className="gc-admin-page-header__desc">All cargo shipments and their current status</p>
+                </div>
+            </div>
+
             <Row>
                 <Col lg={3} md={6} sm={12} className="bg-white pt-4 border border-2 shadow">
                     {(stats && stats.length) && (
@@ -344,8 +350,9 @@ ol.carousel-indicators > li {
                     <Button variant={"info"} className={"float-end my-2 mx-2"} onClick={handleCsvDownload}><i className="bi bi-file-earmark-arrow-down me-1"></i> Download as CSV</Button>
 
                 </Col>
-                <Col lg={9} md={6} sm={12} className="bg-white pt-4 border border-2 shadow pb-2">
-                    <Row className={"mb-3"}>
+                <Col lg={9} md={6} sm={12}>
+                    <div className="gc-admin-filter mb-3">
+                    <Row className={"mb-0"}>
                         <Col xs={6} md={4} lg={2}>
                             <label htmlFor="paymentFilter">Payment status</label>
                             <select className={"form-control"} id="paymentFilter"
@@ -433,21 +440,22 @@ ol.carousel-indicators > li {
                         <Col xs={4}>
                             <label>&nbsp;</label>
                             <ButtonGroup className={"d-flex align-items-end"}>
-                                <Button variant={"primary"} block onClick={handleFilter}>Filter</Button>
+                                <Button variant={"primary"} block onClick={handleFilter}>Apply</Button>
                                 {(JSON.stringify(initFilterSpecs) !== JSON.stringify(filterSpecs) && JSON.stringify(initFilter) !== JSON.stringify(filter)) &&
                                     <Button variant={"danger"} onClick={resetFilter}>&times;</Button>
                                 }
                             </ButtonGroup>
                         </Col>
                     </Row>
-                    <Row>
+                    <Row className="mt-2">
                         <Col xs={12} md={8}>
-                            <input type={"text"} placeholder={"Filter through parcels"} className={"form-control"} value={searchTerm} onChange={({ target: { value } }) => { setSearchTerm(value) }} />
+                            <input type={"text"} placeholder={"Search parcels…"} className={"form-control"} value={searchTerm} onChange={({ target: { value } }) => { setSearchTerm(value) }} onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }} />
                         </Col>
                         <Col xs={12} md={2}>
                             <Button variant={"primary"} block onClick={handleSearch}>Search</Button>
                         </Col>
                     </Row>
+                    </div>
                 </Col>
                 <Col>
                     {/* <Button variant={"info"} className={"float-end my-2 mx-2"} onClick={handleCsvDownload}>Download as CSV</Button> */}
@@ -565,7 +573,7 @@ ol.carousel-indicators > li {
             </nav>
             <div className="tab-content" id="nav-tabContent">
                 <div className="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab" tabindex="0">
-                    <Table responsive="md" striped bordered hover className={"items-table"}>
+                    <Table responsive striped bordered hover className={"items-table"}>
                         <thead>
                             <tr>
                                 <th>Tracking number</th>

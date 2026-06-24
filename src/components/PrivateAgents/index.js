@@ -227,30 +227,26 @@ const PrivateAgents = () => {
 
     return (
         <>
-            <div className="bg-white">
-                <div className="btn-group float-start m-2" role="group" aria-label="Basic example">
-                    <button type="button" className={"btn " + (filter.limit === 10 ? 'btn-light' : 'btn-info')} onClick={() => setFilter({ ...filter, limit: 10 })}>10</button>
-                    <button type="button" className={"btn " + (filter.limit === 50 ? 'btn-light' : 'btn-info')} onClick={() => setFilter({ ...filter, limit: 50 })}>50</button>
-                    <button type="button" className={"btn " + (filter.limit === 100 ? 'btn-light' : 'btn-info')} onClick={() => setFilter({ ...filter, limit: 100 })}>100</button>
+            <div className="gc-admin-page-header">
+                <div className="gc-admin-page-header__info">
+                    <h1 className="gc-admin-page-header__title">Agents</h1>
+                    <p className="gc-admin-page-header__desc">Manage staff accounts, privileges and routes</p>
                 </div>
-                <div className="dropdown float-start m-2">
-                    {/* <button disabled={itemsToProceed.length < 1} className="btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Actions
-                    </button> */}
-                    <ul className="dropdown-menu">
-                        {/* <li><a className="dropdown-item rounded-0"
-                        role="button"
-                        onClick={() => setGivening(true)}>Download CSV ({itemsToProceed.length})</a></li> */}
-                        <li><a
-                            className="dropdown-item bg-danger text-white rounded-0"
-                            role="button"
-                            onClick={() => ""}>Delete ({itemsToProceed.length})</a></li>
-                    </ul>
+                <div className="gc-admin-page-header__actions">
+                    <div className="btn-group" role="group" aria-label="Page size">
+                        <button type="button" className={"btn btn-sm " + (filter.limit === 10 ? 'btn-dark' : 'btn-secondary')} onClick={() => setFilter({ ...filter, limit: 10 })}>10</button>
+                        <button type="button" className={"btn btn-sm " + (filter.limit === 50 ? 'btn-dark' : 'btn-secondary')} onClick={() => setFilter({ ...filter, limit: 50 })}>50</button>
+                        <button type="button" className={"btn btn-sm " + (filter.limit === 100 ? 'btn-dark' : 'btn-secondary')} onClick={() => setFilter({ ...filter, limit: 100 })}>100</button>
+                    </div>
+                    <button
+                        onClick={() => setNewAgent(true)}
+                        className="btn btn-success btn-sm">
+                        <i className="bi bi-plus-lg me-1" aria-hidden="true"></i>Add agent
+                    </button>
                 </div>
-                <button
-                    onClick={() => setNewAgent(true)}
-                    className="btn btn-success m-2 float-end"><i className="bi bi-plus-square me-1"></i> Add agent</button>
-                <hr />
+            </div>
+            <div className="gc-admin-card">
+                <div className="gc-admin-card__body--flush">
                 {data && (
                     <div className="text-center mb-2 mt-2">
                         <nav aria-label="Page navigation" className="d-inline-block">
@@ -653,6 +649,7 @@ const PrivateAgents = () => {
                     </Modal>
                 )}
 
+            </div>
             </div>
         </>
     );

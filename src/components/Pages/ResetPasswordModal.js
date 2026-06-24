@@ -1,4 +1,3 @@
-import { EmailLoginForm, UsernameLoginForm } from "components/LoginForm";
 import { AuthContext } from "context";
 import { useContext } from "react";
 import { Redirect } from "react-router";
@@ -15,12 +14,7 @@ const ResetPasswordModal = (props) => {
     return <Redirect to={props.match.params[0]} />;
   } else {
     return (
-      <RoutedModal
-        header="Reset Password"
-        back={props.match.params[0]}
-        className="col-10 col-md-6 col-lg-4"
-      >
-        {/* <EmailLoginForm /> */}
+      <RoutedModal className="gc-auth-modal__panel--login">
         <ResetPasswordForm token={token} />
       </RoutedModal>
     );

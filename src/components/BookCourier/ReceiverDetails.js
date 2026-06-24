@@ -1,49 +1,44 @@
-import { useForm, Controller } from "react-hook-form";
-import BookStepButtons from "./BookStepButtons";
+import { useForm } from "react-hook-form";
 
-const ReceiverDetails = ({ book, proceedNextFieldSet, proceedPrevFieldSet, updateBook, componentName }) => {
-  const { register, control, handleSubmit, formState: { errors } } = useForm();
+const ReceiverDetails = ({ book, proceedNextFieldSet, updateBook }) => {
+  const { register, handleSubmit, formState: { errors } } = useForm();
 
   return (
-
-    <fieldset>
-      <div className="card d-block text-center">
-        <div className="card-header bg-primary text-white text-start d-inline-block w-100 p-3">
-          <h4 className="text-white d-block w-100">Write the details of the recipient of the parcel</h4>
-          <span className="text-white float-start">
-            Name, surname, phone number and address.
-          </span>
-        </div>
-        <div className="card-body text-center">
-          <div className="form-group">
-            {/* <label for="receiver_details">Parcel(s) Weight</label> */}
-            <textarea className="form-control" id="receiver_details"
-              rows={5}
-              placeholder="Write as many recipients as many parcels you have"
-              value={book.receiver_details}
-              {...register("receiver_details", {
-                required: {
-                  value: true,
-                  message: "This field is required"
-                },
-                maxLength: {
-                  value: 10000,
-                  message: "Too Many Characters. maximum: 10000"
-                }
-              })}
-              onChange={({ target: { value } }) => { updateBook('receiver_details', value) }}
-            />
-            {errors.receiver_details?.message && <p className="text-danger d-block w-full">{errors.receiver_details?.message}</p>}
-          </div>
-        </div>
-        <BookStepButtons
-          handleSubmit={handleSubmit}
-          proceedNextFieldSet={proceedNextFieldSet}
-          proceedPrevFieldSet={proceedPrevFieldSet}
-          componentName={componentName}
-        />
+    <div className="gc-book-step-panel">
+      <div className="gc-book-step-panel__header">
+        <h3 className="gc-book-step-panel__title">Receiver details</h3>
+        <p className="gc-book-step-panel__hint">
+          Enter the name, phone, and address for each recipient — one per parcel.
+        </p>
       </div>
-    </fieldset>
+
+      <form className="gc-form" onSubmit={(e) => e.preventDefault()}>
+        <div className="gc-form__field">
+          <label className="gc-form__label" htmlFor="receiver_details">Recipient info</label>
+          <textarea
+            id="receiver_details"
+            className={"gc-form__input gc-form__textarea" + (errors.receiver_details ? " gc-form__input--error" : "")}
+            rows={6}
+            placeholder={"Recipient 1: John Smith, +995555123456, Tbilisi, Rustaveli Ave 1\nRecipient 2: …"}
+            value={book.receiver_details || ""}
+            {...register("receiver_details", {
+              required: "Required",
+              maxLength: { value: 10000, message: "Max 10000 chars" },
+            })}
+            onChange={({ target: { value } }) => updateBook("receiver_details", value)}
+          />
+          {errors.receiver_details && (
+            <span className="gc-form__error">{errors.receiver_details.message}</span>
+          )}
+        </div>
+      </form>
+
+      <div className="gc-book-step-panel__footer">
+        <button type="button" className="gc-btn gc-btn--primary" onClick={handleSubmit(proceedNextFieldSet)}>
+          Next <i className="bi bi-arrow-right-short" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
   );
 };
 

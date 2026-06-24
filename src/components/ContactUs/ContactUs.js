@@ -1,98 +1,124 @@
-import React, { useState, useEffect, useContext } from "react";
-import { MapContainer, TileLayer, useMap, Marker, Popup } from 'react-leaflet'
-import 'leaflet/dist/leaflet.css';
-import ReactDOMServer from 'react-dom/server';
-import Leaflet from 'leaflet'
-import ClientFooter from 'components/Footer/ClientFooter';
-import { flagEmoji } from "../../utils/FlagEmoji";
-import { toast } from "react-toastify";
+import React from "react";
+import { MapContainer, TileLayer, Marker } from "react-leaflet";
+import ReactDOMServer from "react-dom/server";
+import Leaflet from "leaflet";
+import "leaflet/dist/leaflet.css";
+import ClientFooter from "components/Footer/ClientFooter";
+import { flagEmoji } from "utils/FlagEmoji";
 import ContactForm from "./ContactForm";
 
-const toastOptions = {
-  position: toast.POSITION.TOP_RIGHT,
-  autoClose: 5000,
-  closeOnClick: true,
-  pauseOnHover: true,
-};
+const position = [41.73723910967565, 44.78430118463527];
 
-const ContactUs = () => {
-  const position = [41.73723910967565, 44.78430118463527]
-  const iconHTML = ReactDOMServer.renderToString(<i className="bi bi-geo-alt-fill d-inline-block" style={{ fontSize: "40px", marginLeft: "-14px", marginTop: "-31px" }}></i>)
-  const customMarkerIcon = new Leaflet.DivIcon({
-    html: iconHTML,
-  });
+const iconHTML = ReactDOMServer.renderToString(
+  <i className="bi bi-geo-alt-fill" style={{ fontSize: "28px", color: "#1CA3DD" }}></i>
+);
+const customMarkerIcon = new Leaflet.DivIcon({ html: iconHTML, className: "gc-contact-map__marker" });
 
+const phones = [
+  { country: "UK", href: "tel:+442036427952", label: "+44 203 6427 952" },
+  { country: "UK", href: "tel:+447398295045", label: "+44 739 8295 045" },
+  { country: "GE", href: "tel:+995322050884", label: "+995 3 22 050 884" },
+  { country: "GE", href: "tel:+99579885826", label: "+99 579 885 826" },
+  { country: "IE", href: "tel:+3530818000166", label: "+353 08 1800 0166" },
+  { country: "SE", href: "tel:+46844687232", label: "+46 8 4468 7232" },
+];
 
+const offices = [
+  {
+    title: "Georgia office",
+    address: "Nadira Khosharauli #3",
+    href: "https://goo.gl/maps/Pzdwn7sdzSNy4zAW7",
+    flag: "GE",
+  },
+  {
+    title: "UK office",
+    address: "Georgian Cargo, (Safe Store), 105 Mayes Rd, London N22 6UP",
+    href: "https://g.page/GergianCargo?share",
+    flag: "UK",
+  },
+];
 
-  return (
-    <main id="content" role="main" style={{ minWidth: "308px" }} className="mt-lg-0 mt-xl-8 mt-xxl-8">
-      <div className="container">
-        <div className="row">
-          <div className="col-lg-6 mb-9 mb-lg-0">
-            <div className="mb-5">
-              <h1>Get in touch</h1>
-              <p>We'd love to talk about how we can help you.</p>
-            </div>
-            <div className="overflow-hidden">
-              <MapContainer attributionControl={false} center={position} zoom={14} scrollWheelZoom={false} style={{ height: '50vh', width: '100wh', zIndex: "2" }}>
-                <TileLayer
-                  url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-                <Marker position={position} icon={customMarkerIcon}>
-                </Marker>
+const ContactUs = () => (
+  <>
+    <main id="content" role="main" className="bg-light gc-landing gc-contact-page" style={{ minWidth: "308px" }}>
+      <div className="container py-4 py-lg-5">
+        <section className="gc-contact-page__hero text-center mb-4 mb-lg-5">
+          <p className="gc-contact-page__eyebrow">Contact us</p>
+          <h1 className="gc-contact-page__title">We&apos;re here to help</h1>
+          <p className="gc-contact-page__subtitle">
+            Questions about booking, tracking, or partnerships? Reach our team by phone, email, or the form below.
+          </p>
+        </section>
+
+        <div className="gc-contact-page__grid">
+          <section className="gc-contact-page__info" aria-label="Contact information">
+            <div className="gc-contact-page__map-card">
+              <MapContainer
+                attributionControl={false}
+                center={position}
+                zoom={14}
+                scrollWheelZoom={false}
+                className="gc-contact-page__map"
+              >
+                <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <Marker position={position} icon={customMarkerIcon} />
               </MapContainer>
             </div>
 
-            <div className="row mt-4">
-              <div className="col-sm-7">
-                <h5 className="mb-1">Call us:</h5>
-                <ul>
-                  <li className="row">
-                    <div className="col-sm-2">{flagEmoji('UK')}</div>
-                    <div className="col-sm-10"><a href="tel:+442036427952">+44 203 6427 952</a></div>
-                  </li>
-                  <li className="row">
-                    <div className="col-sm-2">{flagEmoji('UK')}</div>
-                    <div className="col-sm-10"><a href="tel:+447398295045">+44 739 8295 045</a></div>
-                  </li>
-                  <li className="row">
-                    <div className="col-sm-2">{flagEmoji('GE')}</div>
-                    <div className="col-sm-10"><a href="tel:+995322050884">+995 3 22 050 884</a></div>
-                  </li>
-                  <li className="row">
-                    <div className="col-sm-2">{flagEmoji('GE')}</div>
-                    <div className="col-sm-10"><a href="tel:+99579885826">+99 579 885 826</a></div>
-                  </li>
-                  <li className="row">
-                    <div className="col-sm-2">{flagEmoji('IE')}</div>
-                    <div className="col-sm-10"><a href="tel:+3530818000166">+353 08 1800 0166</a></div>
-                  </li>
-                  <li className="row">
-                    <div className="col-sm-2">{flagEmoji('SE')}</div>
-                    <div className="col-sm-10"><a href="tel:+46844687232">+46 8 4468 7232</a></div>
-                  </li>
+            <div className="gc-contact-page__cards">
+              <article className="gc-contact-page__card">
+                <div className="gc-contact-page__card-head">
+                  <i className="bi bi-telephone-fill gc-contact-page__card-icon" aria-hidden="true"></i>
+                  <h2 className="gc-contact-page__card-title">Call us</h2>
+                </div>
+                <ul className="gc-contact-page__list">
+                  {phones.map(({ country, href, label }) => (
+                    <li key={label}>
+                      <span className="gc-contact-page__flag">{flagEmoji(country)}</span>
+                      <a href={href}>{label}</a>
+                    </li>
+                  ))}
                 </ul>
-              </div>
+              </article>
 
-              <div className="col-sm-5">
-                <h5 className="mb-1">Email us:</h5>
-                <a href="mailto:admin@georgiancargo.co.uk">admin@georgiancargo.co.uk</a>
-                <h5 className="mb-1 mt-2">Georgian Address:</h5>
-                <a className="link-sm link-primary" href="https://goo.gl/maps/Pzdwn7sdzSNy4zAW7"><i className="bi-geo-alt-fill me-1"></i>&nbsp;Nadira Khosharauli #3</a>
-                <h5 className="mb-1 mt-2">UK Address:</h5>
-                <a className="link-sm link-primary" href="https://g.page/GergianCargo?share"><i className="bi-geo-alt-fill me-1"></i>&nbsp; Georgian Cargo, (Safe Store), 105 Mayes Rd, London N22 6UP</a>
-              </div>
+              <article className="gc-contact-page__card">
+                <div className="gc-contact-page__card-head">
+                  <i className="bi bi-envelope-fill gc-contact-page__card-icon" aria-hidden="true"></i>
+                  <h2 className="gc-contact-page__card-title">Email us</h2>
+                </div>
+                <a className="gc-contact-page__email" href="mailto:admin@georgiancargo.co.uk">
+                  admin@georgiancargo.co.uk
+                </a>
+              </article>
+
+              <article className="gc-contact-page__card">
+                <div className="gc-contact-page__card-head">
+                  <i className="bi bi-geo-alt-fill gc-contact-page__card-icon" aria-hidden="true"></i>
+                  <h2 className="gc-contact-page__card-title">Our offices</h2>
+                </div>
+                <ul className="gc-contact-page__offices">
+                  {offices.map(({ title, address, href, flag }) => (
+                    <li key={title}>
+                      <span className="gc-contact-page__office-flag">{flagEmoji(flag)}</span>
+                      <div>
+                        <p className="gc-contact-page__office-title">{title}</p>
+                        <a href={href} target="_blank" rel="noreferrer">{address}</a>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </article>
             </div>
-          </div>
+          </section>
 
-          <div className="col-lg-6">
-            <ContactForm selectedEnquery={"General"} />
-          </div>
+          <section className="gc-contact-page__form-wrap" aria-label="Contact form">
+            <ContactForm selectedEnquery="General" layout="page" />
+          </section>
         </div>
       </div>
-      <ClientFooter />
     </main>
-  );
-};
+    <ClientFooter />
+  </>
+);
 
 export default ContactUs;

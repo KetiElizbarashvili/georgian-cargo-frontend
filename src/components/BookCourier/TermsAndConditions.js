@@ -1,62 +1,71 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { Button } from "react-bootstrap";
-import BookStepButtons from "./BookStepButtons";
+import { Spinner } from "react-bootstrap";
 
-const TermsAndConditions = ({ book, proceedNextFieldSet, proceedPrevFieldSet, bookingNextStepping, componentName }) => {
-  const { register, handleSubmit, formState: { errors } } = useForm();
+const TermsAndConditions = ({ book, proceedNextFieldSet, bookingNextStepping }) => {
+  const [agreed, setAgreed] = useState(false);
+  const [showError, setShowError] = useState(false);
+
+  const handleSubmit = () => {
+    if (!agreed) {
+      setShowError(true);
+      return;
+    }
+    proceedNextFieldSet();
+  };
 
   return (
-    <>
-      {/* {componentName !== 'SourceFieldSet' && (
-        <div className="col-1 align-self-center">
-          <button className="float-start btn btn-secondary btn-sm" onClick={proceedPrevFieldSet}><i className="bi bi-arrow-left-short" style={{ fontSize: "18px" }}
-          ></i> Back</button>
-        </div>
-      )} */}
-      <div className="col-10">
-        <fieldset>
-          <div className="card text-center">
-            <div className="card-header text-white bg-primary p-3">
-              Terms and Conditions
-            </div>
-            <div className="card-body text-center">
-              <div className="form-check w-25 mx-auto">
-                <input className="form-check-input" type="checkbox" value="" id="flexCheckChecked" name="terms_and_conditions"
-                  {...register("terms_and_conditions", { required: true })} />
-                <label className="form-check-label" for="flexCheckChecked">
-                  I agree to <a target="_blank" href="https://drive.google.com/file/d/11QGFmVGK__noTfeE9N61cSATQIydt7hR/view">terms & conditions.</a>
-                </label>
-              </div>
-
-              {/* <div className="form-group form-check">
-            <input type="checkbox" className="form-check-input" name="terms_and_conditions" id="exampleCheck1"
-              {...register("terms_and_conditions", { required: true })}
-            />
-            <label className="form-check-label" name="terms_and_conditions" htmlFor="exampleCheck1">I agree to <a target="_blank" href="https://drive.google.com/file/d/11QGFmVGK__noTfeE9N61cSATQIydt7hR/view">terms & conditions.</a></label>
-          </div> */}
-              {errors.terms_and_conditions && <p className="text-danger d-block w-full">You need to agree terms & conditions to finish this form.</p>}
-            </div>
-            <div className="span2 pb-4">
-              {/* <button className="float-start btn btn-secondary btn-sm" onClick={() => proceedPrevFieldSet()}><i className="bi bi-arrow-left-short" style={{ fontSize: "18px" }}
-              ></i> Back</button> */}
-              <Link to="/dashboard/bookings" className="btn btn-danger  me-2 p-2">Cancel</Link>
-              <Button className="btn btn-success  btn-sm"
-                onClick={handleSubmit(proceedNextFieldSet)}
-                disabled={bookingNextStepping}
-              >
-                {!bookingNextStepping && (
-                  "Submit"
-                )}
-                {bookingNextStepping && (
-                  <i className="fas fa-spinner fa-spin"></i>
-                )}
-              </Button>
-            </div>
-          </div>
-        </fieldset>
+    <div className="gc-book-step-panel">
+      <div className="gc-book-step-panel__header">
+        <h3 className="gc-book-step-panel__title">Terms & conditions</h3>
+        <p className="gc-book-step-panel__hint">
+          Please read and accept before submitting your booking.
+        </p>
       </div>
-    </>
+
+      <form className="gc-form" onSubmit={(e) => e.preventDefault()}>
+        <label className="gc-book-checkbox">
+          <input
+            type="checkbox"
+            className="gc-book-checkbox__input"
+            checked={agreed}
+            onChange={(e) => {
+              setAgreed(e.target.checked);
+              if (e.target.checked) setShowError(false);
+            }}
+          />
+          <span className="gc-book-checkbox__box"></span>
+          <span className="gc-book-checkbox__label">
+            I agree to the{" "}
+            <a
+              href="https://drive.google.com/file/d/11QGFmVGK__noTfeE9N61cSATQIydt7hR/view"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="gc-book-step-panel__link"
+            >
+              Terms & Conditions
+            </a>
+          </span>
+        </label>
+        {showError && (
+          <span className="gc-form__error">You must accept the terms to continue</span>
+        )}
+      </form>
+
+      <div className="gc-book-step-panel__footer">
+        <Link to="/dashboard/bookings" className="gc-btn-outline">
+          Cancel
+        </Link>
+        <button
+          type="button"
+          className="gc-btn gc-btn--primary"
+          onClick={handleSubmit}
+          disabled={bookingNextStepping}
+        >
+          {bookingNextStepping ? <Spinner animation="border" size="sm" /> : "Submit booking"}
+        </button>
+      </div>
+    </div>
   );
 };
 

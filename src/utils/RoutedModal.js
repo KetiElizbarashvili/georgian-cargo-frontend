@@ -3,88 +3,49 @@ import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import backURL from "./backURL";
 
-const modalStyle = {
-    position: "fixed",
-    left: 0,
-    top: 0,
-    bottom: 0,
-    right: 0,
-    backgroundColor: "rgba(0,0,0,.2)",
-    alignItems: "center",
-    justifyContent: "center",
-    color: "##FFF",
-    display: "flex",
-    zIndex: "9999",
-};
-const modalHeaderStyles = {
-    display: "flex",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    padding: "1rem 1rem",
-    borderBottom: "1px solid #dee2e6",
-    borderTopLeftRadius: "calc(.3rem - 1px)",
-    borderTopRightRadius: "calc(.3rem - 1px)",
-};
+const ModalPortal = ({ children, onOverlayClick }) =>
+  createPortal(
+    <div className="gc-auth-modal__overlay" onClick={onOverlayClick}>
+      {children}
+    </div>,
+    document.getElementById("modal_root")
+  );
 
-const ModalPortal = (props) => {
-    return createPortal(
-        <div style={modalStyle} onClick={props.onClick}>
-            {props.children}
-        </div>,
-        document.getElementById("modal_root")
-    );
-};
+const RoutedModal = ({ header, children, className = "" }) => {
+  const ref = useRef(null);
+  const [clickedOutside, setClickedOutside] = useState(false);
 
-const RoutedModal = (props) => {
-    const ref = useRef(null);
-    const [clicked, setClickedOutside] = useState(false);
-
+  useEffect(() => {
     const handleClickOutside = (event) => {
-        if (ref.current && !ref.current.contains(event.target)) {
-            setClickedOutside(true);
-        }
+      if (ref.current && !ref.current.contains(event.target)) {
+        setClickedOutside(true);
+      }
     };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-    useEffect(() => {
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, [ref]);
+  const onOverlayClick = () => {
+    if (clickedOutside) history.replace(backURL());
+    setClickedOutside(false);
+  };
 
-    const OnClick = () => {
-        if (clicked) history.replace(backURL());
-    };
-    return (
-        <ModalPortal onClick={OnClick}>
-            <div
-                style={{
-                    position: "relative",
-                    display: "flex",
-                    flexDirection: "column",
-                    pointerEvents: "auto",
-                    backgroundColor: "#fff",
-                    backgroundClip: "padding-box",
-                    border: "1px solid rgba(0,0,0,.2)",
-                    borderRadius: ".3rem",
-                    outline: "0",
-                    maxWidth: "100%",
-                    margin: "auto",
-                    maxHeight: "90%",
-                    overflow: "auto",
-                }}
-                ref={ref}
-                className={props.className}
-            >
-                <div style={modalHeaderStyles}>
-                    <div className="modal-title h4">{props.header}</div>
-                    <button className="close" onClick={() => history.replace(backURL())}>
-                        <span aria-hidden="true">×</span>
-                        <span className="sr-only">Close</span>
-                    </button>
-                </div>
-                {props.children}
-            </div>
-        </ModalPortal>
-    );
+  return (
+    <ModalPortal onOverlayClick={onOverlayClick}>
+      <div className={`gc-auth-modal__panel ${className}`.trim()} ref={ref} role="dialog" aria-modal="true">
+        <button
+          type="button"
+          className="gc-auth-modal__close"
+          onClick={() => history.replace(backURL())}
+          aria-label="Close"
+        >
+          <i className="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+        {header ? <div className="gc-auth-modal__header">{header}</div> : null}
+        <div className="gc-auth-modal__body">{children}</div>
+      </div>
+    </ModalPortal>
+  );
 };
 
 export default RoutedModal;

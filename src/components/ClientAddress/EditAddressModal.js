@@ -1,129 +1,121 @@
-import { Modal, Button } from "react-bootstrap";
 import { useForm, Controller } from "react-hook-form";
-import Select from 'react-select';
+import Select from "react-select";
+import { Spinner } from "react-bootstrap";
 
-const EditAddressModal = ({ addresses, showEditAddressModal, closeEditAddressModal, filteredCountryList, onTodoChange, updateAddress, openEditAddressModal, addressIsSaving }) => {
+const EditAddressModal = ({
+  addresses,
+  showEditAddressModal,
+  closeEditAddressModal,
+  filteredCountryList,
+  onTodoChange,
+  updateAddress,
+  addressIsSaving,
+}) => {
+  const { control, formState: { errors } } = useForm();
 
-  const { register, control, handleSubmit, formState: { errors } } = useForm();
+  if (!showEditAddressModal) return null;
 
   return (
-    <Modal
-      size="lg"
-      onHide={closeEditAddressModal}
-      show={showEditAddressModal}
-      aria-labelledby="create-route-title"
-      centered
+    <div
+      className="gc-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="address-modal-title"
     >
-      <Modal.Header closeButton>
-        <Modal.Title id="create-route-title">Address</Modal.Title>
-      </Modal.Header>
-
-      <Modal.Body>
-        <>
-          <form>
-            <div style={{ whiteSpace: "pre" }} id="form-errors" className="alert alert-danger d-none" role="alert">
-            </div>
-            <div className="row mb-2">
-              <label htmlFor="locationLabel" className="col-sm-3 col-form-label form-label">Location</label>
-
-              <div className="col-sm-9">
-                <div className={"tom-select-custom mb-3"}>
-                  <Controller
-                    control={control}
-                    className={"form-control"}
-                    name="address_country_code"
-                    defaultValue={addresses.address_country_code}
-                    render={({ field: { onChange, value, name, ref } }) => (
-                      <Select
-                        // {...register("address_country_code", { required: true, maxLength: 255})}
-                        inputRef={ref}
-                        classNamePrefix="addl-class"
-                        options={filteredCountryList}
-                        value={filteredCountryList.find((c) => c.value === addresses.address_country_code)}
-                        onChange={(e) =>
-                          onTodoChange('address_country_code', e.value)
-                        }
-                      />
+      <div className="gc-modal gc-modal--lg">
+        <div className="gc-modal__header">
+          <h3 className="gc-modal__title" id="address-modal-title">
+            {addresses.address_line_1 ? "Edit address" : "Add address"}
+          </h3>
+          <button
+            type="button"
+            className="gc-modal__close"
+            onClick={closeEditAddressModal}
+            aria-label="Close"
+          >
+            <i className="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div className="gc-modal__body">
+          <div className="gc-form">
+            <div className="gc-form__field">
+              <label className="gc-form__label" htmlFor="addr-country">Country</label>
+              <Controller
+                control={control}
+                name="address_country_code"
+                defaultValue={addresses.address_country_code}
+                render={({ field: { ref } }) => (
+                  <Select
+                    inputRef={ref}
+                    options={filteredCountryList}
+                    value={filteredCountryList.find(
+                      (c) => c.value === addresses.address_country_code
                     )}
+                    onChange={(e) => onTodoChange("address_country_code", e.value)}
+                    inputId="addr-country"
+                    classNamePrefix="gc-select"
                   />
-                  {errors.address_country_code && <p className="text-danger d-block w-full">Please check the Address country code</p>}
-                </div>
-              </div>
-
-
+                )}
+              />
+              {errors.address_country_code && (
+                <p className="gc-form__error">Please select a country</p>
+              )}
             </div>
 
-            <div className="row mb-2">
-              <label htmlFor="AddressLine1" className="col-sm-3 col-form-label form-label">Address line 1</label>
-
-              <div className="col-sm-9">
-                <input type="text"
-                  className={"form-control " + (errors.address_line_1 ? 'border rounded border-danger' : '')}
-                  name="address_line_1"
-                  value={addresses.address_line_1}
-                  // {...register("address_line_1", { required: true, maxLength: 255 })}
-                  onChange={e => onTodoChange('address_line_1', e.target.value)}
-                  id="AddressLine1" placeholder="Address Line 1" aria-label="Address Line 1"
-                />
-                {errors.address_line_1 && <p className="text-danger d-block w-full">Please check Address line 1</p>}
-
-              </div>
+            <div className="gc-form__field">
+              <label className="gc-form__label" htmlFor="addr-line1">Address line 1</label>
+              <input
+                type="text"
+                id="addr-line1"
+                className="gc-form__input"
+                value={addresses.address_line_1 || ""}
+                placeholder="e.g. 12 High Street"
+                onChange={(e) => onTodoChange("address_line_1", e.target.value)}
+              />
             </div>
 
-            <div className="row mb-2">
-              <label htmlFor="AddressLine2" className="col-sm-3 col-form-label form-label">Address line 2</label>
-
-              <div className="col-sm-9">
-                <input type="text"
-                  value={addresses.address_line_2}
-                  className={"form-control " + (errors.address_line_2 ? 'border rounded border-danger' : '')}
-                  name="address_line_2"
-                  // {...register("address_line_2", { maxLength: 255 })}
-                  onChange={e => onTodoChange('address_line_2', e.target.value)}
-                  id="AddressLine1" placeholder="Address Line 2" aria-label="Address Line 2"
-                />
-                {errors.address_line_2 && <p className="text-danger d-block w-full">Please check Address line 2</p>}
-
-              </div>
+            <div className="gc-form__field">
+              <label className="gc-form__label" htmlFor="addr-line2">
+                Address line 2 <span className="gc-form__label-optional">(optional)</span>
+              </label>
+              <input
+                type="text"
+                id="addr-line2"
+                className="gc-form__input"
+                value={addresses.address_line_2 || ""}
+                placeholder="Apartment, suite, etc."
+                onChange={(e) => onTodoChange("address_line_2", e.target.value)}
+              />
             </div>
 
-            <div className="row mb-2">
-              <label htmlFor="PostalCode" className="col-sm-3 col-form-label form-label">Postal code</label>
-
-              <div className="col-sm-9">
-                <input type="text"
-                  className={"form-control " + (errors.address_postal_code ? 'border rounded border-danger' : '')}
-                  name="address_postal_code"
-                  value={addresses.address_postal_code}
-                  // {...register("address_postal_code", { required: true, maxLength: 255 })}
-                  onChange={e => onTodoChange('address_postal_code', e.target.value)}
-                  id="PostalCode" placeholder="Postal Code" aria-label="Postal Code"
-                />
-                {errors.address_postal_code && <p className="text-danger d-block w-full">Please check Address postal code</p>}
-              </div>
+            <div className="gc-form__field">
+              <label className="gc-form__label" htmlFor="addr-postal">Postal code</label>
+              <input
+                type="text"
+                id="addr-postal"
+                className="gc-form__input"
+                value={addresses.address_postal_code || ""}
+                placeholder="e.g. SW1A 1AA"
+                onChange={(e) => onTodoChange("address_postal_code", e.target.value)}
+              />
             </div>
-
-          </form>
-
-        </>
-      </Modal.Body>
-      <Modal.Footer>
-        <Button className="btn btn-secondary "
-          onClick={() => updateAddress()}
-          disabled={addressIsSaving}
-        >
-          {!addressIsSaving && (
-            "Save changes"
-          )}
-          {addressIsSaving && (
-            <i className="fas fa-spinner fa-spin"></i>
-          )}
-        </Button>
-        <button className="btn btn-sm btn-white " onClick={closeEditAddressModal}>Close</button>
-
-      </Modal.Footer>
-    </Modal>
-
+          </div>
+        </div>
+        <div className="gc-modal__footer">
+          <button type="button" className="gc-btn-outline" onClick={closeEditAddressModal}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="gc-btn gc-btn--primary"
+            onClick={updateAddress}
+            disabled={addressIsSaving}
+          >
+            {addressIsSaving ? <Spinner animation="border" size="sm" /> : "Save address"}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 };
 

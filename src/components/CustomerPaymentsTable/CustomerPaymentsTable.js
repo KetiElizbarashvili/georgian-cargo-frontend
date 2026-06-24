@@ -1,131 +1,110 @@
-import React, { useState, useEffect, useContext } from "react";
-import Spinner from "react-bootstrap/Spinner";
+import React, { useState, useEffect } from "react";
+import { Spinner } from "react-bootstrap";
 import { useRequest } from "hooks";
 import { currency_symbols } from "../../utils/Currency";
-import Tooltip from 'react-bootstrap/Tooltip';
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger'
 import moment from "moment";
-import $ from "jquery";
-import { Modal, SpinnerButton, ValidatedInput } from "utils";
-import { useCookies } from "react-cookie";
-import { toast } from "react-toastify";
-import axios from "axios";
 import paymentsRequest from "requests/clientPayments";
-import ClientFooter from 'components/Footer/ClientFooter';
 
 const CustomerPaymentsTable = () => {
   const [loading, setLoading] = useState(true);
   const [getPayments] = useRequest(paymentsRequest);
-  const [cutomerPayments, setCutomerPayments] = useState(null);
+  const [payments, setPayments] = useState(null);
   const [page, setPage] = useState(0);
 
+  const fetchPayments = (start) => {
+    setLoading(true);
+    getPayments({ start }).then((response) => {
+      setPayments(response.data.payments);
+      setLoading(false);
+    });
+  };
 
   useEffect(() => {
-    getPaymentsHandler();
-    setLoading(false);
+    fetchPayments(0);
   }, []);
 
-  const paginateNext = () => {
-    setPage(page + 10);
-  };
-
-  const paginatePrev = () => {
-    let prev = page < 10 ? 0 : page - 10;
-    setPage(prev);
-  };
-
-  const getPaymentsHandler = () => {
-    getPayments({ start: page })
-      .then((response) => {
-        setCutomerPayments(response.data.payments);
-        setLoading(false);
-      });
-  };
-
   useEffect(() => {
-    getPaymentsHandler();
+    fetchPayments(page);
   }, [page]);
 
+  const formatAmount = (currency, amount) =>
+    `${currency_symbols(currency)}${amount
+      .toFixed(2)
+      .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+
   return (
-    <>
+    <div className="gc-dashboard-section">
+      <div className="gc-dashboard-section__header">
+        <h2 className="gc-dashboard-section__title">Payment history</h2>
+      </div>
 
       {loading && (
-        <div className="d-flex justify-content-center align-items-center m-10">
+        <div className="gc-dashboard-section__loading">
           <Spinner animation="border" size="sm" />
         </div>
       )}
 
-      <div className="table-responsive bg-white rounded">
-        <table className="table table-borderless table-thead-bordered table-nowrap table-align-middle">
-          <thead className="thead-light">
-            <tr>
-              <th>Reference</th>
-              <th>Status</th>
-              <th>Amount</th>
-              <th>Method</th>
-              <th>Date</th>
-              {/* <th></th> */}
-            </tr>
-          </thead>
+      {!loading && payments?.length === 0 && (
+        <p className="gc-dashboard-section__empty">No payments found.</p>
+      )}
 
-
-
-          {!loading && cutomerPayments && cutomerPayments.map((payment, i) => (
-            <tr className="mt-4">
-              <td><span>{payment.tracking_number}</span></td>
-              <td>
-                {payment.payment_status === 'PAID' && (
-                  <span className="badge bg-success text-success text-white p-2">Successful</span>
-                )}
-                {payment.payment_status === 'PENDING' && (
-                  <span class="badge bg-warning text-warning text-white p-2">Pending</span>
-                )}
-              </td>
-              <td>{currency_symbols(payment.currency)}{payment.amount.toFixed(2)
-                .toString()
-                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</td>
-              <td>{payment.method}</td>
-              <td>
-                {moment(payment.created_at).format(
-                  "D MMMM, YYYY"
-                )}
-              </td>
-              {/* <td><a className="btn btn-white btn-xs" href="@@autopath/page-invoice.html"><i className="bi-file-earmark-arrow-down-fill me-1"></i> PDF</a></td> */}
-              {/* <td><a className="btn btn-white btn-xs" href="javascript:;" data-bs-toggle="modal" data-bs-target="#accountInvoiceReceiptModal"><i className="bi-eye-fill me-1"></i> Quick view</a></td> */}
-            </tr>
-          ))}
-          <tbody>
-
-
-          </tbody>
-        </table>
-        {!loading && cutomerPayments && cutomerPayments.length == 0 && (
-          <div className="alert alert-warning mt-2 w-100 d-inline-block mx-auto text-center" role="alert">
-            payments not found
+      {!loading && payments?.length > 0 && (
+        <>
+          <div className="gc-table-wrap">
+            <table className="gc-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Status</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.map((payment, i) => (
+                  <tr key={i}>
+                    <td className="gc-table__mono">{payment.tracking_number}</td>
+                    <td>
+                      {payment.payment_status === "PAID" ? (
+                        <span className="gc-badge gc-badge--success">Paid</span>
+                      ) : (
+                        <span className="gc-badge gc-badge--warning">Pending</span>
+                      )}
+                    </td>
+                    <td className="gc-table__mono">
+                      {formatAmount(payment.currency, payment.amount)}
+                    </td>
+                    <td>{payment.method}</td>
+                    <td>{moment(payment.created_at).format("D MMM YYYY")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
 
-        <div className="text-center">
-          <nav aria-label="Page navigation" className="d-inline-block">
-            <ul className="pagination">
-              <li className={"page-item" + (page == 0 ? " disabled" : "")}>
-                <a className="page-link" onClick={paginatePrev} aria-label="Previous">Prev</a>
-              </li>
-              {/* <li className="page-item active"><a className="page-link" href="#">1</a></li>
-          <li className="page-item"><a className="page-link" href="#">2</a></li>
-          <li className="page-item"><a className="page-link" href="#">3</a></li>
-          <li className="page-item disabled"><a className="page-link" href="#">...</a></li>
-          <li className="page-item"><a className="page-link" href="#">5</a></li> */}
-              <li className={"page-item"}>
-                <a className="page-link" onClick={paginateNext} aria-label="Next">Next</a>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </div>
-    </>
-
+          <div className="gc-table__pagination">
+            <button
+              type="button"
+              className="gc-btn-outline"
+              disabled={page === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 10))}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className="gc-btn-outline"
+              disabled={payments.length < 10}
+              onClick={() => setPage((p) => p + 10)}
+            >
+              Next
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
-}
+};
 
 export default CustomerPaymentsTable;

@@ -1,12 +1,10 @@
-import { useContext, useState, Fragment } from "react";
+import { useState } from "react";
 import useAxios from "hooks/useAxios";
-import { AuthContext } from "context";
 
 export default function useRequest(request, load = false, errorsDivName = "form-errors") {
   const axios = useAxios();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { setAuth } = useContext(AuthContext);
-  const errorsDiv = document.getElementById(errorsDivName);
+  const errorsDiv = typeof document !== "undefined" ? document.getElementById(errorsDivName) : null;
   const send = async (data) => {
     setIsProcessing(true);
     if (load)

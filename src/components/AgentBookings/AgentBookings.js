@@ -296,7 +296,15 @@ function AgentBookings() {
 
   return (
     <>
-      <Row className={"mb-3"}>
+      <div className="gc-admin-page-header">
+        <div className="gc-admin-page-header__info">
+          <h1 className="gc-admin-page-header__title">Bookings</h1>
+          <p className="gc-admin-page-header__desc">Manage pickup and delivery bookings</p>
+        </div>
+      </div>
+
+      <div className="gc-admin-filter">
+      <Row className={"mb-2"}>
         <Col xs={6} md={4} lg={2}>
           <label htmlFor="paymentFilter">Status</label>
           <select className={"form-control"} id="paymentFilter"
@@ -340,18 +348,18 @@ function AgentBookings() {
         </Col>
 
         <Col xs={4} className="d-flex align-items-end btn-group">
-          <Button variant={"primary"} block onClick={() => getBookingsForAgent()}>Filter</Button>
+          <Button variant={"primary"} block onClick={() => getBookingsForAgent()}>Apply</Button>
         </Col>
-
       </Row>
-      <Row>
+      <Row className="mt-2">
         <Col xs={12} md={4}>
-          <input type={"text"} placeholder={"Filter through bookings with name or phone"} className={"form-control"} value={bookingFilter.q} onChange={({ target: { value } }) => { updateFilter({ key: 'q', value }) }} />
+          <input type={"text"} placeholder={"Search by name or phone…"} className={"form-control"} value={bookingFilter.q} onChange={({ target: { value } }) => { updateFilter({ key: 'q', value }) }} />
         </Col>
-        <Col xs={12} md={2}>
+        <Col xs={12} md={2} className="mt-1 mt-md-0">
           <Button variant={"primary"} block onClick={() => getBookingsForAgent()}>Search</Button>
         </Col>
       </Row>
+      </div>
 
       {loadingBooks && (
         <div className="d-flex justify-content-center align-items-center m-10">

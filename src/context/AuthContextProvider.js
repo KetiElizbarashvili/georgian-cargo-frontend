@@ -1,48 +1,54 @@
-import React, { useEffect } from "react";
+import React, { useMemo, useRef } from "react";
 import AuthContext from "./AuthContext";
 import { useAuthentication } from "hooks";
-import { useCookies } from "react-cookie";
-import moment from "moment";
+import Cookies from "universal-cookie";
+
+// Read cookies once synchronously at module level (before any render).
+// This avoids subscribing to useCookies, which would cause re-render loops.
+function readInitialAuth() {
+  const c = new Cookies().getAll();
+  return {
+    accessToken:  c.accessToken  || null,
+    refreshToken: c.refreshToken || null,
+    isLoggedIn:   c.isLoggedIn === true || c.isLoggedIn === "true" || false,
+    accountType:  c.accountType  || false,
+    routes:       c.routes       || [],
+    accountId:    c.accountId    || null,
+    staff:        c.staff        || null,
+    sourceCountry:c.sourceCountry|| null,
+  };
+}
+
+const track = (name) => {
+  if (typeof window !== "undefined") {
+    window.__rc = window.__rc || {};
+    window.__rc[name] = (window.__rc[name] || 0) + 1;
+    if (window.__rc[name] > 15) {
+      console.error(`LOOP: ${name} rendered ${window.__rc[name]} times`, new Error().stack);
+    }
+  }
+};
 
 const AuthContextProvider = ({ children }) => {
-  const [cookies, setCookie] = useCookies([
-    "accessToken",
-    "refreshToken",
-    "isLoggedIn",
-    "accountType",
-    "routes",
-    "accountId",
-  ]);
+  track("AuthContextProvider");
+  // Stable initial state — never re-read from cookies after mount.
+  const initialAuthRef = useRef(null);
+  if (initialAuthRef.current === null) {
+    initialAuthRef.current = readInitialAuth();
+  }
 
-  const defaultAuthState = {
-    accessToken: cookies.accessToken || null,
-    refreshToken: cookies.refreshToken || null,
-    isLoggedIn: cookies.isLoggedIn === "true" || false,
-    accountType: cookies.accountType || false,
-    routes: cookies.routes || [],
-    accountId: cookies.accountId || null,
-    staff: cookies.staff || null,
-    sourceCountry: cookies.sourceCountry || null,
-  };
-  const authObj = useAuthentication(defaultAuthState);
+  const authObj = useAuthentication(initialAuthRef.current);
   const { auth } = authObj;
 
-  useEffect(() => {
-    const persistent_cookies = ["refreshToken"];
-    for (const key in auth) {
-      let config = {
-        path: "/",
-      };
-      if (persistent_cookies.includes(key)) {
-        config.expires = moment().add(30, "days").toDate();
-      }
-      setCookie(key, auth[key], config);
-    }
-    // console.log(cookies, "<---cookies");
+  // Memoize so context consumers only re-render when auth reference changes.
+  const contextValue = useMemo(
+    () => ({ auth, setAuth: authObj.setAuth }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth]);
+    [auth]
+  );
+
   return (
-    <AuthContext.Provider value={authObj}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   );
 };
 
