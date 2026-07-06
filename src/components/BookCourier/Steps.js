@@ -1,9 +1,9 @@
 const Steps = {
   uk: [
     { item: 'SourceFieldSet', label: 'Address' },
-    // { item: 'CourierVisitDate', label: 'Date' },
-    { item: 'ParcelsCount', label: 'Count' },
-    // { item: 'Items', label: 'Items' },
+    { item: 'CourierVisitDate', label: 'Date/Count/Service' },
+    // { item: 'ParcelsCount', label: 'Count' },
+    { item: 'Items', label: 'Items' },
     // { item: 'CollectionType', label: 'Service' },
     { item: 'TermsAndConditions', label: 'Terms & Conditions' }
   ],
