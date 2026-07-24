@@ -280,19 +280,36 @@ function ItemTable() {
                                                     </tr>
                                                     <tr>
                                                         <th className="p-0" scope="row">Payment Link</th>
-                                                        <td className="p-0"><b><b><a target="_blank" href={process.env.REACT_APP_API + "/billing/payment/stripe?invoice_ids=" + data.invoice.id}>Link</a></b>
-                                                            {" "}<a role="button" target="_blank" className="text-primary" onClick={() => (copy(process.env.REACT_APP_API + "/billing/payment/stripe?invoice_ids=" + data.invoice.id), toast.success("Copied to clipboard!", toastOptions))}><i className="bi bi-subtract"></i></a></b></td>
+                                                        <td className="p-0">
+                                                            <a target="_blank" rel="noreferrer" href={process.env.REACT_APP_API + "/billing/payment/stripe?invoice_ids=" + data.invoice.id}>Link</a>
+                                                            {" "}
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-sm btn-outline-secondary py-0 px-1"
+                                                                title="Copy link"
+                                                                onClick={() => { copy(process.env.REACT_APP_API + "/billing/payment/stripe?invoice_ids=" + data.invoice.id); toast.success("Copied to clipboard!", toastOptions); }}
+                                                            >
+                                                                <i className="bi bi-clipboard"></i>
+                                                            </button>
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <th className="p-0" scope="row">Checkout Payment Link</th>
                                                         <td className="p-0">
-                                                            {data.checkouts.length > 1 && (
-                                                                <b>
-                                                                    <a className="text-danger" href={process.env.REACT_APP_API + "/billing/payment/stripe?invoice_ids=" + data.checkouts.map(c => c.invoice_id).join(',')}>Link</a>
-                                                                    &nbsp;
-                                                                    <a className="text-danger" role="button" target="_blank" onClick={() => (copy(process.env.REACT_APP_API + "/billing/payment/stripe?invoice_ids=" + data.checkouts.map(c => c.invoice_id).join(',')), toast.success("Copied to clipboard!", toastOptions))}><i className="bi bi-subtract"></i></a>
-                                                                </b>
-                                                            )}
+                                                            {data.checkouts.length > 1 ? (
+                                                                <>
+                                                                    <a className="text-danger" target="_blank" rel="noreferrer" href={process.env.REACT_APP_API + "/billing/payment/stripe?invoice_ids=" + data.checkouts.map(c => c.invoice_id).join(',')}>Link</a>
+                                                                    {" "}
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-sm btn-outline-danger py-0 px-1"
+                                                                        title="Copy checkout link"
+                                                                        onClick={() => { copy(process.env.REACT_APP_API + "/billing/payment/stripe?invoice_ids=" + data.checkouts.map(c => c.invoice_id).join(',')); toast.success("Copied to clipboard!", toastOptions); }}
+                                                                    >
+                                                                        <i className="bi bi-clipboard"></i>
+                                                                    </button>
+                                                                </>
+                                                            ) : <span className="text-muted">—</span>}
                                                         </td>
                                                     </tr>
                                                 </tbody>
