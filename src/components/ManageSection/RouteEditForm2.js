@@ -64,8 +64,8 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
               <th rowSpan={2}>Collection option</th>
               <th rowSpan={2}>Packaging Price</th>
               <th colSpan={2}>Weight</th>
-              <th colSpan={4} className="text-center">Freight</th>
-              <th colSpan={4} className="text-center">Delivery</th>
+              <th colSpan={3} className="text-center">Freight</th>
+              <th colSpan={3} className="text-center">Delivery</th>
               <th rowSpan={2}></th>
             </tr>
             <tr>
@@ -74,11 +74,11 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
               <th>rate</th>
               <th>min</th>
               <th>cap</th>
-              <th>fixed</th>
+              {/* <th>fixed</th> */}
               <th>rate</th>
               <th>min</th>
               <th>cap</th>
-              <th>fixed</th>
+              {/* <th>fixed</th> */}
             </tr>
           </thead>
           <tbody>
@@ -128,8 +128,8 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
                     type="text"
                     name="freight.rate"
                     className="form-control"
-                    onChange={(e) => handleChangeText(index, e.target.name, e.target.value)}
-                    value={policy.freight.rate}
+                    readOnly
+                    value={6}
                   />
                 </td>
                 <td>
@@ -146,11 +146,11 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
                     type="text"
                     name="freight.cap"
                     className="form-control"
-                    onChange={(e) => handleChangeText(index, e.target.name, e.target.value)}
-                    value={policy.freight.cap}
+                    readOnly
+                    value={5000}
                   />
                 </td>
-                <td>
+                {/* <td>
                   <input
                     className="form-check-input"
                     name="freight.fixed"
@@ -158,14 +158,14 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
                     checked={policy.freight.fixed}
                     type="checkbox"
                   />
-                </td>
+                </td> */}
                 <td>
                   <input
                     type="text"
                     name="delivery.rate"
                     className="form-control"
-                    onChange={(e) => handleChangeText(index, e.target.name, e.target.value)}
-                    value={policy.delivery.rate}
+                    readOnly
+                    value={6}
                   />
                 </td>
                 <td>
@@ -182,11 +182,11 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
                     type="text"
                     name="delivery.cap"
                     className="form-control"
-                    onChange={(e) => handleChangeText(index, e.target.name, e.target.value)}
-                    value={policy.delivery.cap}
+                    readOnly
+                    value={5000}
                   />
                 </td>
-                <td>
+                {/* <td>
                   <input
                     className="form-check-input"
                     name="delivery.fixed"
@@ -194,7 +194,7 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
                     checked={policy.delivery.fixed}
                     type="checkbox"
                   />
-                </td>
+                </td> */}
                 <td className="align-middle">
                   <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => remove(index)}>
                     <i className="fa fa-trash" />
@@ -203,7 +203,7 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
               </tr>
             ))}
             <tr>
-              <td colSpan="13" className="text-end">
+              <td colSpan="11" className="text-end">
                 <button type="button" className="btn btn-outline-success btn-sm" onClick={push}>
                   <i className="fa fa-plus" />
                 </button>
@@ -249,7 +249,17 @@ export function RouteEditForm2({ routeItem, setRouteItem, saveRoute, actionsLoad
             <button
               disabled={actionsLoading}
               type="button"
-              onClick={() => saveRoute(routeItem)}
+              onClick={() => {
+                const normalized = {
+                  ...routeItem,
+                  policies: (routeItem.policies || []).map(p => ({
+                    ...p,
+                    freight: { ...p.freight, rate: 6, cap: 5000 },
+                    delivery: { ...p.delivery, rate: 6, cap: 5000 },
+                  })),
+                };
+                saveRoute(normalized);
+              }}
               className="btn btn-secondary btn-elevate"
             >
               Save

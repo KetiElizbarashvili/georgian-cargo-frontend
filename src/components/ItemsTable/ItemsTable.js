@@ -57,9 +57,10 @@ function ItemsTable() {
     const [filterSpecs, setFilterSpecs] = useState(initFilterSpecs);
     const [pagingSpecs, setPagingSpecs] = useState(initPagingSpecs);
     const { auth, auth: { routes, accountType, accountId } } = useContext(AuthContext);
-    const amendCargoNotes = auth.staff.privileges.includes('EDIT_BOOKING_NOTES');
+    const privileges = auth.staff?.privileges ?? [];
+    const amendCargoNotes = privileges.includes('EDIT_BOOKING_NOTES');
     const isAdmin = auth.accountType === "ADMIN" && auth.accountId === "1";
-    const isSubAdmin = auth.staff.privileges.includes('SUB_ADMIN');
+    const isSubAdmin = privileges.includes('SUB_ADMIN');
 
     const axiosInstance = useAxios();
 

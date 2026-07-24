@@ -8,10 +8,14 @@ import "./App.css";
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, message: "" };
+    this.state = { hasError: false, message: "", info: "" };
   }
   static getDerivedStateFromError(error) {
     return { hasError: true, message: error?.message || "Unknown error" };
+  }
+  componentDidCatch(error, info) {
+    console.error("ErrorBoundary caught:", error, info?.componentStack);
+    this.setState({ info: info?.componentStack || "" });
   }
   render() {
     if (this.state.hasError) {
@@ -19,6 +23,11 @@ class ErrorBoundary extends React.Component {
         <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
           <h2>Something went wrong</h2>
           <p style={{ color: "#c00" }}>{this.state.message}</p>
+          {this.state.info && (
+            <pre style={{ whiteSpace: "pre-wrap", fontSize: 12, color: "#666" }}>
+              {this.state.info}
+            </pre>
+          )}
           <a href="/">Go to home page</a>
         </div>
       );

@@ -1,15 +1,22 @@
 import React from "react";
 import ReactDOM from "react-dom";
+import "bootstrap-icons/font/bootstrap-icons.css";
 import "./index.css";
 import { App } from "components/App";
-import { GoogleOAuthProvider } from '@react-oauth/google';
-import { CookiesProvider } from 'react-cookie';
+import { GoogleOAuthProvider } from "@react-oauth/google";
+import { CookiesProvider } from "react-cookie";
+import { googleClientId, isGoogleAuthEnabled } from "utils/oauthConfig";
 
-ReactDOM.render(
+const root = (
   <CookiesProvider>
-    <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
+    {isGoogleAuthEnabled ? (
+      <GoogleOAuthProvider clientId={googleClientId}>
+        <App />
+      </GoogleOAuthProvider>
+    ) : (
       <App />
-    </GoogleOAuthProvider>
-  </CookiesProvider>,
-  document.getElementById("root")
+    )}
+  </CookiesProvider>
 );
+
+ReactDOM.render(root, document.getElementById("root"));

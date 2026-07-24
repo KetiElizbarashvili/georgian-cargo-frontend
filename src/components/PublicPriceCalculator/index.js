@@ -28,13 +28,15 @@ export const PublicPriceCalculator = ({ allRoutesData, routePairs = [], redirect
             setRouteError(false);
             calculateCargoPricesPublicReq({ ...calculatePricesData, collection_option: "HOME", delivery_option: "HOME" }).then((res) => {
                 let obj = res.data.prices;
+                const hasDoorService =
+                    calculatePricesData.collection_option === 'HOME' ||
+                    calculatePricesData.delivery_option === 'HOME';
                 setCalculatedPrice({
                     currency: currency_symbols(obj.currency_code),
                     value: parseFloat(
-                        (calculatePricesData.collection_option === 'HOME' ? obj.delivery_price : 0)
-                        + obj.freight_price
+                        obj.freight_price
                         + obj.packaging_price
-                        + (calculatePricesData.delivery_option === 'HOME' ? obj.delivery_price : 0)
+                        + (hasDoorService ? obj.delivery_price : 0)
                     ).toFixed(2)
                 });
             }).catch(() => {

@@ -7,7 +7,6 @@ import moment from "moment";
 import { flagEmoji } from "../../utils/FlagEmoji";
 import { Modal, Col, Row, Button } from "react-bootstrap";
 import { AuthContext } from "../../context";
-import { DiVim } from "react-icons/di";
 import BookDetails from "components/ClientBookings/BookDetails";
 import { useForm } from "react-hook-form";
 import agetProceedBookings from "requests/agentProceedBookings";
@@ -48,11 +47,12 @@ function AgentBookings() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const { auth: { routes, accountType, accountId } } = useContext(AuthContext);
   const csvLink = useRef();
+  const privileges = auth.staff?.privileges ?? [];
   const isAdmin = auth.accountType === "ADMIN" && auth.accountId === "1";
-  const isSubAdmin = auth.staff.privileges.includes('SUB_ADMIN');
-  const editBookNotes = auth.staff.privileges.includes('EDIT_BOOKING_NOTES');
-  const viewBookNotes = auth.staff.privileges.includes('VIEW_BOOKING_NOTES');
-  const deleteBooking = auth.staff.privileges.includes('DELETE_BOOKING');
+  const isSubAdmin = privileges.includes('SUB_ADMIN');
+  const editBookNotes = privileges.includes('EDIT_BOOKING_NOTES');
+  const viewBookNotes = privileges.includes('VIEW_BOOKING_NOTES');
+  const deleteBooking = privileges.includes('DELETE_BOOKING');
   const [bookingFilter, setBookingFilter] = useState({
     start: 0, status: '', dateFrom: '', dateTo: '', q: '', source_country: ''
   });

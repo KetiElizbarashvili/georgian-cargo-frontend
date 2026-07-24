@@ -17,15 +17,15 @@ export const emptyPolicy = {
   "packaging_price": 0,
   "customer_type": "INDIVIDUAL",
   "freight": {
-    "rate": 0,
+    "rate": 6,
     "min": 0,
-    "cap": 0,
+    "cap": 5000,
     "fixed": false
   },
   "delivery": {
-    "rate": 0,
+    "rate": 6,
     "min": 0,
-    "cap": 0,
+    "cap": 5000,
     "fixed": false
   }
 };

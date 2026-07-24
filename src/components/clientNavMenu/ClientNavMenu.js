@@ -2,7 +2,6 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useCookies } from "react-cookie";
 import { useLogout } from "hooks";
-import "bootstrap-icons/font/bootstrap-icons.css";
 
 const isActive = (location, path) =>
   location.pathname.startsWith("/" + path);

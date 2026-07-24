@@ -21,10 +21,11 @@ const toastOptions = {
 
 const DelayInactive = () => {
     const { auth, auth: { routes, accountType, accountId } } = useContext(AuthContext);
-    const viewInactive = auth.staff.privileges.includes('VIEW_INACTIVE');
-    const viewDelayed = auth.staff.privileges.includes('VIEW_DELAY');
+    const privileges = auth.staff?.privileges ?? [];
+    const viewInactive = privileges.includes('VIEW_INACTIVE');
+    const viewDelayed = privileges.includes('VIEW_DELAY');
     const isAdmin = auth.accountType === "ADMIN" && auth.accountId === "1";
-    const isSubAdmin = auth.staff.privileges.includes('SUB_ADMIN');
+    const isSubAdmin = privileges.includes('SUB_ADMIN');
     const [customers, setCustomers] = useState([]);
     const [delay, setDelay] = useState([]);
     const [activeNotes, setActiveNotes] = useState(null);

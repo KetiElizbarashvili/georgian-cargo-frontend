@@ -10,10 +10,11 @@ import { clientRegister } from "requests";
 import useRequest from "hooks/useRequest";
 import loginWithFacebook from "requests/loginWithFacebook";
 import { AuthContext } from "context";
-import { useGoogleLogin } from "@react-oauth/google";
 import loginWithGoogle from "requests/loginWithGoogle";
 import { Spinner } from "react-bootstrap";
 import queryString from "query-string";
+import GoogleLoginButton from "components/SocialAuthButtons/GoogleLoginButton";
+import { facebookAppId, isFacebookAuthEnabled, isGoogleAuthEnabled } from "utils/oauthConfig";
 
 const toastOptions = {
   position: toast.POSITION.TOP_RIGHT,
@@ -41,7 +42,6 @@ const RegisterPage = () => {
   const [loginWithFacebookReq] = useRequest(loginWithFacebook);
   const [loginWithGoogleReq] = useRequest(loginWithGoogle);
   const { setAuth } = useContext(AuthContext);
-  const [processingGoogleAuth, setProcessingGoogleAuth] = useState(false);
   const [processingFacebookAuth, setProcessingFacebookAuth] = useState(false);
 
   const loginPath = history.location.pathname.replace("register", "login");
@@ -81,22 +81,15 @@ const RegisterPage = () => {
     history.push("/dashboard/cargos");
   };
 
-  const onGoogleSuccess = useGoogleLogin({
-    onSuccess: (tokenResponse) => {
-      setProcessingGoogleAuth(true);
-      loginWithGoogleReq({ token: tokenResponse.access_token, invite: user.invite })
-        .then((response) => {
-          if (response.data.error === true) {
-            toast.error(response.data.message, toastOptions);
-          } else {
-            toast.success("You are successfully registered.");
-            setAuthUser(response);
-          }
-          setProcessingGoogleAuth(false);
-        })
-        .catch(() => setProcessingGoogleAuth(false));
-    },
-  });
+  const handleGoogleToken = (accessToken) =>
+    loginWithGoogleReq({ token: accessToken, invite: user.invite }).then((response) => {
+      if (response.data.error === true) {
+        toast.error(response.data.message, toastOptions);
+      } else {
+        toast.success("You are successfully registered.");
+        setAuthUser(response);
+      }
+    });
 
   const responseFacebook = (response) => {
     if (response.status !== "unknown") {
@@ -284,44 +277,37 @@ const RegisterPage = () => {
         {isRegistering ? <Spinner animation="border" size="sm" /> : "Create account"}
       </button>
 
-      <div className="gc-auth-divider"><span>or register with</span></div>
-
-      <div className="gc-auth-social">
-        <button
-          type="button"
-          className="gc-auth-social__btn gc-auth-social__btn--google"
-          onClick={() => onGoogleSuccess()}
-          disabled={processingGoogleAuth}
-        >
-          {processingGoogleAuth ? (
-            <Spinner animation="border" size="sm" />
-          ) : (
-            <>
-              <i className="fab fa-google" aria-hidden="true"></i>
-              Google
-            </>
-          )}
-        </button>
-        <FacebookLogin
-          appId={process.env.REACT_APP_FACEBOOK_APP_ID}
-          autoLoad={false}
-          isMobile={false}
-          scope="public_profile, email, user_birthday"
-          fields="first_name,last_name,name,email"
-          callback={responseFacebook}
-          cssClass="gc-auth-social__btn gc-auth-social__btn--facebook"
-          textButton={
-            processingFacebookAuth ? (
-              <Spinner animation="border" size="sm" />
-            ) : (
-              <>
-                <i className="fab fa-facebook-f" aria-hidden="true"></i>
-                Facebook
-              </>
-            )
-          }
-        />
-      </div>
+      {(isGoogleAuthEnabled || isFacebookAuthEnabled) && (
+        <>
+          <div className="gc-auth-divider"><span>or register with</span></div>
+          <div className="gc-auth-social">
+            {isGoogleAuthEnabled && (
+              <GoogleLoginButton onToken={handleGoogleToken} />
+            )}
+            {isFacebookAuthEnabled && (
+              <FacebookLogin
+                appId={facebookAppId}
+                autoLoad={false}
+                isMobile={false}
+                scope="public_profile, email, user_birthday"
+                fields="first_name,last_name,name,email"
+                callback={responseFacebook}
+                cssClass="gc-auth-social__btn gc-auth-social__btn--facebook"
+                textButton={
+                  processingFacebookAuth ? (
+                    <Spinner animation="border" size="sm" />
+                  ) : (
+                    <>
+                      <i className="fab fa-facebook-f" aria-hidden="true"></i>
+                      Facebook
+                    </>
+                  )
+                }
+              />
+            )}
+          </div>
+        </>
+      )}
 
       <p className="gc-auth-form__footer">
         Already have an account?{" "}

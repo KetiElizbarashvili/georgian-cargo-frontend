@@ -30,10 +30,11 @@ function ItemTable() {
     // const [deleteCargoNoteReq] = useRequest(deleteCargoNote);
     const { auth: { routes, staff, accountType, accountId } } = useContext(AuthContext);
     const { auth } = useContext(AuthContext);
+    const privileges = auth.staff?.privileges ?? [];
     const isAdmin = auth.accountType === "ADMIN" && auth.accountId === "1";
-    const isSubAdmin = auth.staff.privileges.includes('SUB_ADMIN');
-    const amendCargoInformation = auth.staff.privileges.includes('EDIT_CONTACT_INFORMATION');
-    const amendCargoNotes = auth.staff.privileges.includes('EDIT_BOOKING_NOTES');
+    const isSubAdmin = privileges.includes('SUB_ADMIN');
+    const amendCargoInformation = privileges.includes('EDIT_CONTACT_INFORMATION');
+    const amendCargoNotes = privileges.includes('EDIT_BOOKING_NOTES');
 
     const { setValue, trigger, handleSubmit, register, formState: { errors, isValid } } = useForm({ mode: 'onChange' });
     const [senderSuggestions, setSenderSuggestions] = useState([]);

@@ -1,36 +1,34 @@
 import React, { useContext, lazy, Suspense } from "react";
-import {Redirect, Route, Switch} from "react-router-dom";
+import { Redirect, Route, Switch } from "react-router-dom";
 import PrivateRoute from "./PrivateRoute";
-import {NotFoundPage} from "components/Pages";
-import {AuthContext} from "../context";
+import { NotFoundPage } from "components/Pages";
+import { AuthContext } from "../context";
 
-const AdminLogin     = lazy(() => import("../components/Pages/AdminLogin"));
-const AdminLogout    = lazy(() => import("../components/Pages/AdminLogout"));
+const AdminLogin = lazy(() => import("../components/Pages/AdminLogin"));
+const AdminLogout = lazy(() => import("../components/Pages/AdminLogout"));
 const AdminDashboard = lazy(() => import("../components/Pages/AdminDashboard"));
 
 const AdminRoutes = () => {
-  const {auth} = useContext(AuthContext);
-    return (
-      <Suspense fallback={<div style={{ textAlign: "center", padding: "40px" }}>Loading...</div>}>
+  const { auth } = useContext(AuthContext);
+  const isAdmin = Boolean(auth.isLoggedIn && auth.accountType === "ADMIN");
+
+  return (
+    <Suspense fallback={<div style={{ textAlign: "center", padding: "40px" }}>Loading...</div>}>
       <Switch>
-        {!auth.isLoggedIn ? (
-          <Route path="/manage/login" component={AdminLogin} />
-        ) : (
-          <Redirect from="/manage/login" to="/manage" />
-        )}
-
         <Route path="/manage/logout" component={AdminLogout} />
+        <Route
+          path="/manage/login"
+          render={() => (isAdmin ? <Redirect to="/manage" /> : <AdminLogin />)}
+        />
         <Route path="/not-found" status={404} component={NotFoundPage} />
-
-        {!auth.isLoggedIn ? (
-          <Redirect replace to="/manage/login" />
-        ) : (
+        {isAdmin ? (
           <PrivateRoute admin path="/manage" component={AdminDashboard} />
+        ) : (
+          <Redirect to="/manage/login" />
         )}
-
-        <Redirect replace to="/not-found" />
       </Switch>
-      </Suspense>
-    );
+    </Suspense>
+  );
 };
+
 export default AdminRoutes;

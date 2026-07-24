@@ -42,13 +42,14 @@ function AdminDashboard() {
     if ((Math.floor(new Date().getTime() - (+localStorage.getItem('checked_mentions_at'))) / tenMin) > 10) {
       getStaffReq({ start: 0 })
         .then(response => {
-          if (response.data.mentions[0]) {
-            let dat = JSON.stringify({ last_mentioned_id: response.data.mentions[0].id, expires: moment().add(1, "days").toDate() })
+          const mentions = response.data?.mentions;
+          if (Array.isArray(mentions) && mentions[0]) {
+            let dat = JSON.stringify({ last_mentioned_id: mentions[0].id, expires: moment().add(1, "days").toDate() })
             localStorage.setItem('last_mentioned_id', dat);
             window.location.reload();
-            // setCookie('last_mentioned_id', response.data.mentions[0].id, { path: '/', expires: moment().add(1, "days").toDate() });
           }
-        });
+        })
+        .catch(() => {});
       resetLastCheckedAtCookie();
     }
   }, []);
@@ -74,20 +75,21 @@ function AdminDashboard() {
   //   item.setAttribute("href", newHref);
   // });
   const isAdmin = auth.accountType === "ADMIN" && auth.accountId === "1";
-  const isSubAdmin = auth.staff.privileges.includes('SUB_ADMIN');
-  const canViewStatistics = auth.staff.privileges.includes('VIEW_CARGO_STATISTICS');
-  const canEditRoutes = auth.staff.privileges.includes('EDIT_ROUTES');
-  const canHandleBookings = auth.staff.privileges.includes('HANDLE_BOOKINGS');
-  const canListPayments = auth.staff.privileges.includes('LIST_PAYMENTS');
-  const editBookingProceed = auth.staff.privileges.includes('EDIT_BOOKING_PROCEED');
-  const listRouteCargo = auth.staff.privileges.includes('LIST_ROUTE_CARGO');
-  const listOwnCargoHistory = auth.staff.privileges.includes('LIST_OWN_CARGO_HISTORY');
-  const canHandleCargo = auth.staff.privileges.includes('HANDLE_CARGO');
-  const canGenerateCoupons = auth.staff.privileges.includes('MANAGE_COUPONS');
-  const editLoyaltySettings = auth.staff.privileges.includes('MANAGE_LOYALTY');
-  const viewInactive = auth.staff.privileges.includes('VIEW_INACTIVE');
-  const viewDelayed = auth.staff.privileges.includes('VIEW_DELAY');
-  const viewClient = auth.staff.privileges.includes('VIEW_CLIENT');
+  const privileges = auth.staff?.privileges ?? [];
+  const isSubAdmin = privileges.includes('SUB_ADMIN');
+  const canViewStatistics = privileges.includes('VIEW_CARGO_STATISTICS');
+  const canEditRoutes = privileges.includes('EDIT_ROUTES');
+  const canHandleBookings = privileges.includes('HANDLE_BOOKINGS');
+  const canListPayments = privileges.includes('LIST_PAYMENTS');
+  const editBookingProceed = privileges.includes('EDIT_BOOKING_PROCEED');
+  const listRouteCargo = privileges.includes('LIST_ROUTE_CARGO');
+  const listOwnCargoHistory = privileges.includes('LIST_OWN_CARGO_HISTORY');
+  const canHandleCargo = privileges.includes('HANDLE_CARGO');
+  const canGenerateCoupons = privileges.includes('MANAGE_COUPONS');
+  const editLoyaltySettings = privileges.includes('MANAGE_LOYALTY');
+  const viewInactive = privileges.includes('VIEW_INACTIVE');
+  const viewDelayed = privileges.includes('VIEW_DELAY');
+  const viewClient = privileges.includes('VIEW_CLIENT');
 
   const [expanded, setExpanded] = useState(false);
 

@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext, useEffect, useRef } from 'react';
 
 import { ClientFooter } from "components/Footer";
 import { testimonials } from "utils";
@@ -27,8 +27,19 @@ const toastOptions = {
 };
 
 const HomePage = () => {
-  const [loyaltyModalShow, setLoyaltyModalShow] = useState(true);
-  const closeModal = () => setLoyaltyModalShow(false);
+  const [loyaltyModalShow, setLoyaltyModalShow] = useState(
+    () => !localStorage.getItem('gc_referral_modal_seen')
+  );
+  const markedSeenRef = useRef(false);
+  useEffect(() => {
+    if (loyaltyModalShow && !markedSeenRef.current) {
+      markedSeenRef.current = true;
+      localStorage.setItem('gc_referral_modal_seen', '1');
+    }
+  }, [loyaltyModalShow]);
+  const closeModal = () => {
+    setLoyaltyModalShow(false);
+  };
 
   return (
     <>

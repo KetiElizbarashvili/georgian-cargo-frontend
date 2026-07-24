@@ -22,27 +22,28 @@ const initFilter = { status: "", agent: "", route: "", datefrom: "", dateto: "",
 
 export const PrivateSummary = () => {
     const { auth } = useContext(AuthContext);
+    const privileges = auth.staff?.privileges ?? [];
     const isAdmin = auth.accountType === "ADMIN" && auth.accountId === "1";
-    const isSubAdmin = auth.staff.privileges.includes('SUB_ADMIN');
-    const viewActivity = auth.staff.privileges.includes('VIEW_ACTIVITY');
-    const viewCargoStatistics = auth.staff.privileges.includes('VIEW_CARGO_STATISTICS');
-    const viewPricesStatisticsDetails = auth.staff.privileges.includes('VIEW_PRICES_STATISTICS_DETAILS');
-    const viewAgentStatistics = auth.staff.privileges.includes('VIEW_AGENT_STATISTICS');
+    const isSubAdmin = privileges.includes('SUB_ADMIN');
+    const viewActivity = privileges.includes('VIEW_ACTIVITY');
+    const viewCargoStatistics = privileges.includes('VIEW_CARGO_STATISTICS');
+    const viewPricesStatisticsDetails = privileges.includes('VIEW_PRICES_STATISTICS_DETAILS');
+    const viewAgentStatistics = privileges.includes('VIEW_AGENT_STATISTICS');
 
-    const viewTotalPrice = auth.staff.privileges.includes('SUMMARY_TOTAL_PRICE');
-    const viewClientsRegistered = auth.staff.privileges.includes('SUMMARY_CLIENTS_REGISTERED');
-    const viewNewClients = auth.staff.privileges.includes('SUMMARY_NEW_CLIENTS');
-    const viewClientsUsedService = auth.staff.privileges.includes('SUMMARY_CLIENTS_USED_SERVICE');
-    const viewItems = auth.staff.privileges.includes('SUMMARY_ITEMS');
-    const viewBookings = auth.staff.privileges.includes('SUMMARY_BOOKINGS');
-    const viewUnpaid = auth.staff.privileges.includes('SUMMARY_UNPAID');
+    const viewTotalPrice = privileges.includes('SUMMARY_TOTAL_PRICE');
+    const viewClientsRegistered = privileges.includes('SUMMARY_CLIENTS_REGISTERED');
+    const viewNewClients = privileges.includes('SUMMARY_NEW_CLIENTS');
+    const viewClientsUsedService = privileges.includes('SUMMARY_CLIENTS_USED_SERVICE');
+    const viewItems = privileges.includes('SUMMARY_ITEMS');
+    const viewBookings = privileges.includes('SUMMARY_BOOKINGS');
+    const viewUnpaid = privileges.includes('SUMMARY_UNPAID');
 
-    const viewFreight = auth.staff.privileges.includes('SUMMARY_FREIGHT');
-    const viewPackaging = auth.staff.privileges.includes('SUMMARY_PACKAGING');
-    const viewDelivery = auth.staff.privileges.includes('SUMMARY_DELIVERY');
-    const viewExtraCharges = auth.staff.privileges.includes('SUMMARY_EXTRA_CHARGES');
-    const viewDiscount = auth.staff.privileges.includes('SUMMARY_DISCOUNT');
-    const viewWeight = auth.staff.privileges.includes('SUMMARY_WEIGHT');
+    const viewFreight = privileges.includes('SUMMARY_FREIGHT');
+    const viewPackaging = privileges.includes('SUMMARY_PACKAGING');
+    const viewDelivery = privileges.includes('SUMMARY_DELIVERY');
+    const viewExtraCharges = privileges.includes('SUMMARY_EXTRA_CHARGES');
+    const viewDiscount = privileges.includes('SUMMARY_DISCOUNT');
+    const viewWeight = privileges.includes('SUMMARY_WEIGHT');
 
 
     const [getCargoStatistics] = useRequest(cargoStatisticsRequest);
