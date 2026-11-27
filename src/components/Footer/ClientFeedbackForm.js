@@ -95,7 +95,7 @@ const ClientFeedbackForm = () => {
           />
           <span className="gc-book-checkbox__box"></span>
           <span className="gc-book-checkbox__label">
-            <Link to="/terms-and-conditions" className="gc-auth-form__link">I agree to the Terms and Conditions</Link>
+            <a href="https://drive.google.com/file/d/11QGFmVGK__noTfeE9N61cSATQIydt7hR/view" target="_blank" rel="noreferrer" className="gc-auth-form__link">I agree to the Terms and Conditions</a>
           </span>
         </label>
       </div>

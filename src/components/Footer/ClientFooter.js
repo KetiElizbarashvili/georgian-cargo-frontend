@@ -23,7 +23,7 @@ const ClientFooter = ({ feedback }) => {
           <div className="row g-4">
 
             {/* Brand + social */}
-            <div className="col-12 col-lg-4">
+            <div className="col-12 col-md-12 col-lg-3">
               <div className="gc-footer__brand">
               <img
                 src="/logo2.png"
@@ -55,85 +55,59 @@ const ClientFooter = ({ feedback }) => {
             </div>
 
             {/* Terms of use */}
-            <div className="col-6 col-md-4 col-lg-2">
+            <div className="col-6 col-md-3 col-lg-2">
               <h6 className="gc-footer__heading">Terms Of Use</h6>
               <ul className="list-unstyled gc-footer__links">
-                <li><a href="https://drive.google.com/file/d/11QGFmVGK__noTfeE9N61cSATQIydt7hR/view" target="_blank" rel="noreferrer"><i className="bi bi-file-earmark-text me-1"></i>Terms &amp; Conditions</a></li>
-                <li><Link to="/privacy-policy"><i className="bi bi-shield-lock me-1"></i>Privacy Policy</Link></li>
-                <li><button type="button"><i className="bi bi-arrow-counterclockwise me-1"></i>Refund Policy</button></li>
-                <li><button type="button"><i className="bi bi-credit-card me-1"></i>Payment Security</button></li>
+                <li><a href="https://drive.google.com/file/d/11QGFmVGK__noTfeE9N61cSATQIydt7hR/view" target="_blank" rel="noreferrer">Terms &amp; Conditions</a></li>
+                <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+                <li><button type="button">Refund Policy</button></li>
+                <li><button type="button">Payment Security</button></li>
               </ul>
             </div>
 
             {/* Services */}
-            <div className="col-6 col-md-4 col-lg-3">
+            <div className="col-6 col-md-3 col-lg-2">
               <h6 className="gc-footer__heading">Services</h6>
               <ul className="list-unstyled gc-footer__links">
-                <li><button type="button"><i className="bi bi-box-seam me-1"></i>Parcel Delivery</button></li>
-                <li><button type="button"><i className="bi bi-truck me-1"></i>Freight Services</button></li>
-                <li><button type="button" onClick={() => setShowOrderContainerForm(true)}><i className="bi bi-grid me-1"></i>Order Container <span className="badge bg-warning text-dark ms-1" style={{ fontSize: "0.6rem" }}>New</span></button></li>
-                <li><button type="button" onClick={() => handleContactFormPopup('Franchise')}><i className="bi bi-shop me-1"></i>Franchise Enquiry</button></li>
-                <li><button type="button" onClick={() => handleContactFormPopup('Agent')}><i className="bi bi-person-badge me-1"></i>Become Agent</button></li>
-                <li><Link to="/book"><i className="bi bi-calendar-check me-1"></i>Booking <span className="badge bg-warning text-dark ms-1" style={{ fontSize: "0.6rem" }}>New</span></Link></li>
-                <li><Link to="/track"><i className="bi bi-search me-1"></i>Tracking</Link></li>
-                <li><Link to="/about"><i className="bi bi-info-circle me-1"></i>About Us</Link></li>
+                <li><Link to="/book">Booking</Link></li>
+                <li><Link to="/track">Tracking</Link></li>
+                <li><button type="button">Parcel Delivery</button></li>
+                <li><button type="button">Freight Services</button></li>
+                <li><button type="button" onClick={() => setShowOrderContainerForm(true)}>Order Container</button></li>
+                <li><button type="button" onClick={() => handleContactFormPopup('Franchise')}>Franchise Enquiry</button></li>
+                <li><button type="button" onClick={() => handleContactFormPopup('Agent')}>Become Agent</button></li>
+                <li><Link to="/about">About Us</Link></li>
               </ul>
             </div>
 
             {/* Contact */}
-            <div className="col-12 col-md-4 col-lg-3">
+            <div className="col-12 col-md-6 col-lg-5">
               <h6 className="gc-footer__heading">Contact Us</h6>
-              <ul className="list-unstyled gc-footer__links">
-
-                <li>
-                  <Link to="/contact-us"><i className="bi bi-person-lines-fill me-1"></i>Contact Form</Link>
-                </li>
-                <li>
-                  <a href="mailto:admin@georgiancargo.co.uk"><i className="bi bi-envelope-fill me-1"></i>admin@georgiancargo.co.uk</a>
-                </li>
-              </ul>
-
-              <div className="gc-footer__offices mt-3">
-
-                {/* Georgia office */}
-                <div className="gc-footer__office gc-footer__office--card">
-                  <div className="gc-footer__office-label">
-                    <span>Georgia</span>
-                  </div>
-                  <a className="gc-footer__address" href="https://goo.gl/maps/Pzdwn7sdzSNy4zAW7" target="_blank" rel="noreferrer">
-                    <i className="bi bi-geo-alt-fill me-1"></i>Nadira Khosharauli #3
-                  </a>
-                  <a href="tel:+995322050884"><i className="bi bi-telephone-fill me-1"></i>+995 3 22 050 884</a>
-                  <a href="tel:+99579885826"><i className="bi bi-telephone-fill me-1"></i>+99 579 885 826</a>
+              <div className="gc-footer__contact-top">
+                <a href="mailto:admin@georgiancargo.co.uk"><i className="bi bi-envelope-fill me-1"></i>admin@georgiancargo.co.uk</a>
+                <Link to="/contact-us"><i className="bi bi-chat-dots-fill me-1"></i>Contact form</Link>
+              </div>
+              <div className="gc-footer__offices">
+                <div className="gc-footer__office">
+                  <span className="gc-footer__office-label">Georgia</span>
+                  <a className="gc-footer__address" href="https://goo.gl/maps/Pzdwn7sdzSNy4zAW7" target="_blank" rel="noreferrer">Nadira Khosharauli #3</a>
+                  <a href="tel:+995322050884">+995 3 22 050 884</a>
+                  <a href="tel:+995579885826">+995 579 885 826</a>
                 </div>
-
-                {/* UK office */}
-                <div className="gc-footer__office gc-footer__office--card">
-                  <div className="gc-footer__office-label">
-                    <span>United Kingdom</span>
-                  </div>
-                  <a className="gc-footer__address" href="https://g.page/GergianCargo?share" target="_blank" rel="noreferrer">
-                    <i className="bi bi-geo-alt-fill me-1"></i>Georgian Cargo, Safe Store, 105 Mayes Rd, London N22 6UP
-                  </a>
-                  <a href="tel:+442036427952"><i className="bi bi-telephone-fill me-1"></i>+44 203 6427 952</a>
-                  <a href="tel:+447398295045"><i className="bi bi-telephone-fill me-1"></i>+44 739 8295 045</a>
+                <div className="gc-footer__office">
+                  <span className="gc-footer__office-label">United Kingdom</span>
+                  <a className="gc-footer__address" href="https://g.page/GergianCargo?share" target="_blank" rel="noreferrer">Safe Store, 105 Mayes Rd, London N22 6UP</a>
+                  <a href="tel:+442036427952">+44 203 6427 952</a>
+                  <a href="tel:+447398295045">+44 739 8295 045</a>
                 </div>
-
-                {/* Other countries */}
-                <div className="gc-footer__office gc-footer__office--card">
-                  <div className="gc-footer__office-label">
-                    <span>Ireland</span>
-                  </div>
-                  <a href="tel:+3530818000166"><i className="bi bi-telephone-fill me-1"></i>+353 08 1800 0166</a>
+                <div className="gc-footer__office">
+                  <span className="gc-footer__office-label">Ireland</span>
+                  <a href="tel:+353818000166">+353 81 800 0166</a>
                 </div>
-
-                <div className="gc-footer__office gc-footer__office--card">
-                  <div className="gc-footer__office-label">
-                    <span>Sweden</span>
-                  </div>
-                  <a href="tel:+46844687232"><i className="bi bi-telephone-fill me-1"></i>+46 8 4468 7232</a>
+                <div className="gc-footer__office">
+                  <span className="gc-footer__office-label">Sweden</span>
+                  <a href="tel:+46844687232">+46 8 4468 7232</a>
                 </div>
-
               </div>
             </div>
 

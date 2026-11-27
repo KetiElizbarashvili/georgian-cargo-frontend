@@ -7194,3 +7194,155 @@ code {
 .sp-pagination__btn:hover:not(:disabled) { background: #f1f5f9; border-color: #cbd5e1; }
 .sp-pagination__btn:disabled { opacity: 0.4; cursor: default; }
 .sp-pagination__info { font-size: 0.8rem; color: #94a3b8; }
+
+/* ── Dashboard empty state (Parcels, Bookings) ── */
+.gc-dashboard-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+.gc-dashboard-empty__icon {
+  display: block;
+  font-size: 2.5rem;
+  color: #cbd5e1;
+  margin-bottom: 0.75rem;
+}
+.gc-dashboard-empty__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #334155;
+  margin: 0 0 0.25rem;
+}
+.gc-dashboard-empty__text {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin: 0 0 1rem;
+}
+
+/* ── Footer: compact 4-column layout (target ≤ 450px on desktop) ── */
+.gc-footer__body { padding-top: 2.25rem; padding-bottom: 1.5rem; }
+.gc-footer__brand-badge { margin-bottom: 0.5rem; }
+.gc-footer__tagline { font-size: 14px; }
+.gc-footer .gc-social { margin-top: 0.75rem !important; }
+.gc-footer__heading {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+}
+.gc-footer__links { gap: 0.35rem; }
+.gc-footer__links a,
+.gc-footer__links button { font-size: 14px; line-height: 1.45; }
+.gc-footer__contact-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.gc-footer__contact-top a { color: rgba(255,255,255,0.85); font-size: 14px; text-decoration: none; }
+.gc-footer__contact-top a:hover { color: #fff; }
+.gc-footer__offices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+.gc-footer__office { gap: 0.1rem; }
+.gc-footer__office-label {
+  font-size: 14px;
+  color: #fff;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: 0.1rem;
+}
+.gc-footer__office a,
+.gc-footer__address { font-size: 14px; line-height: 1.45; }
+.gc-footer__address { color: rgba(255,255,255,0.6) !important; }
+.gc-footer__bottom { padding: 0.75rem 0; }
+.gc-footer__bottom p { font-size: 14px; }
+
+/* ── Type scale: one size per level across the site ──────────────────────────
+   H1 48 · H2 36 · H3 24 · body 16 · small 14 (smaller H1–H3 on phones).
+   Keep this block last so it wins over the older per-section sizes. */
+:root {
+  --gc-fs-h1: 48px;
+  --gc-fs-h2: 36px;
+  --gc-fs-h3: 24px;
+  --gc-fs-body: 16px;
+  --gc-fs-small: 14px;
+}
+@media (max-width: 767px) {
+  :root {
+    --gc-fs-h1: 34px;
+    --gc-fs-h2: 28px;
+    --gc-fs-h3: 20px;
+  }
+}
+
+.gc-hero__title,
+.gc-book-page__title,
+.gc-about-page__title,
+.gc-contact-page__title,
+.gc-track-page__title,
+.gc-legal-page__title {
+  font-size: var(--gc-fs-h1) !important;
+  line-height: 1.15;
+}
+
+.gc-dashboard-highlight__title,
+.gc-delivery-section__title,
+.gc-diff__title,
+.gc-popular-shipments__title,
+.gc-calc__title,
+.gc-testimonials__title,
+.gc-book-page__steps-title,
+.gc-about-page__section-title,
+.gc-about-page__cta-title,
+.gc-track-page__help-title {
+  font-size: var(--gc-fs-h2) !important;
+  line-height: 1.2;
+}
+
+.gc-book-page__step-title,
+.gc-about-page__value-title,
+.gc-track-page__help-card-title,
+.gc-contact-page__card-title,
+.gc-contact-form__title,
+.gc-legal-page__inner h2 {
+  font-size: var(--gc-fs-h3) !important;
+  line-height: 1.3;
+}
+
+.gc-hero__sub,
+.gc-dashboard-highlight__description,
+.gc-dashboard-highlight__list li,
+.gc-delivery-section__subtitle,
+.gc-delivery-card__text,
+.gc-diff__subtitle,
+.gc-diff__card-desc,
+.gc-popular-shipments__subtitle,
+.gc-calc__subtitle,
+.gc-testimonials__subtitle,
+.gc-tcard__quote,
+.gc-book-page__subtitle,
+.gc-book-page__step-text,
+.gc-about-page__subtitle,
+.gc-about-page__story-copy p,
+.gc-about-page__value-text,
+.gc-about-page__section-subtitle,
+.gc-about-page__cta-text,
+.gc-contact-page__subtitle,
+.gc-contact-page__offices li,
+.gc-contact-form__intro,
+.gc-track-page__subtitle,
+.gc-track-page__help-card-text,
+.gc-legal-page__lead,
+.gc-legal-page__inner p,
+.gc-legal-page__inner li {
+  font-size: var(--gc-fs-body) !important;
+}
+
+.gc-calc__info,
+.gc-contact-form__note,
+.gc-stats__sub {
+  font-size: var(--gc-fs-small) !important;
+}

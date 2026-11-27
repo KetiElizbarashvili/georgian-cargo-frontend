@@ -15,7 +15,7 @@ import clientCoupons from "requests/clientCoupons";
 import clientApplyCouponOnParcel from "requests/clientApplyCouponOnParcel";
 import { TrackingTimeline } from "components/PublicTrackingTable/PublicTrackingTable";
 
-const initFilter = { start: 0, payment_status: "PENDING", query: "", limit: 6 };
+const initFilter = { start: 0, payment_status: "", query: "", limit: 6 };
 
 const toastOptions = {
   position: toast.POSITION.TOP_RIGHT,
@@ -215,7 +215,17 @@ const ClientParcels = () => {
       )}
 
       {!loading && parcels.length === 0 && (
-        <p className="gc-dashboard-section__empty">No parcels found.</p>
+        <div className="gc-dashboard-empty">
+          <i className="bi bi-box-seam gc-dashboard-empty__icon" aria-hidden="true"></i>
+          <p className="gc-dashboard-empty__title">
+            {filter.query ? "No parcels match your search" : filter.payment_status ? "No parcels with this status" : "You have no parcels yet"}
+          </p>
+          <p className="gc-dashboard-empty__text">
+            {filter.payment_status || filter.query
+              ? "Try another filter or clear the search."
+              : "Parcels appear here once we receive them for you."}
+          </p>
+        </div>
       )}
 
       {!loading && parcels.length > 0 && (

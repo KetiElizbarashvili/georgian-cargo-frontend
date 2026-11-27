@@ -8,6 +8,7 @@ import moment from "moment";
 import { AuthContext } from "context";
 import BookDetails from "./BookDetails";
 import BookNotesModalClient from "components/BookNotesModalClient";
+import { history } from "components/History";
 
 const toastOptions = {
   position: toast.POSITION.TOP_RIGHT,
@@ -27,7 +28,7 @@ const courierStatus = (book) => {
 const ClientBookingTable = () => {
   const [getClientBookings] = useRequest(getBookings);
   const [cancelBookingReq] = useRequest(cancelBooking);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { auth } = useContext(AuthContext);
   const [bookings, setBookings] = useState([]);
   const [activeDetails, setActiveDetails] = useState(null);
@@ -86,7 +87,22 @@ const ClientBookingTable = () => {
       )}
 
       {!loading && bookings.length === 0 && (
-        <p className="gc-dashboard-section__empty">No bookings found.</p>
+        <div className="gc-dashboard-empty">
+          <i className="bi bi-mailbox gc-dashboard-empty__icon" aria-hidden="true"></i>
+          <p className="gc-dashboard-empty__title">You have no bookings yet</p>
+          <p className="gc-dashboard-empty__text">Book a courier and your bookings will appear here.</p>
+          <button
+            type="button"
+            className="gc-btn gc-btn--primary"
+            onClick={() =>
+              auth?.sourceCountry && auth.sourceCountry !== "null"
+                ? history.push(`/dashboard/bookings/book-a-courier/${auth.sourceCountry.toUpperCase()}/GE`)
+                : history.push("/dashboard/address")
+            }
+          >
+            <i className="bi bi-file-earmark-plus me-1" aria-hidden="true"></i>Book a courier
+          </button>
+        </div>
       )}
 
       {!loading && bookings.length > 0 && (

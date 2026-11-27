@@ -41,15 +41,15 @@ const ClientNavMenu = () => {
         <NavItem to="/dashboard/cargos" icon="bi-card-list" label="Parcels" />
         <NavItem to="/dashboard/bookings" icon="bi-mailbox" label="Bookings" />
         <NavItem to="/dashboard/coupons" icon="bi-ticket-perforated" label="Coupons" />
+      </ul>
+
+      <p className="gc-dashboard-nav__section">Billing</p>
+      <ul className="gc-dashboard-nav__list">
         <NavItem
           to="/dashboard/cart"
           icon="bi-basket"
           label={cartCount > 0 ? `Cart (${cartCount})` : "Cart"}
         />
-      </ul>
-
-      <p className="gc-dashboard-nav__section">Billing</p>
-      <ul className="gc-dashboard-nav__list">
         <NavItem to="/dashboard/payments" icon="bi-credit-card" label="Payments" />
       </ul>
 

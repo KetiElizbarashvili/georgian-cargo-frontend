@@ -18,8 +18,8 @@ const phones = [
   { country: "UK", href: "tel:+442036427952", label: "+44 203 6427 952" },
   { country: "UK", href: "tel:+447398295045", label: "+44 739 8295 045" },
   { country: "GE", href: "tel:+995322050884", label: "+995 3 22 050 884" },
-  { country: "GE", href: "tel:+99579885826", label: "+99 579 885 826" },
-  { country: "IE", href: "tel:+3530818000166", label: "+353 08 1800 0166" },
+  { country: "GE", href: "tel:+995579885826", label: "+995 579 885 826" },
+  { country: "IE", href: "tel:+353818000166", label: "+353 81 800 0166" },
   { country: "SE", href: "tel:+46844687232", label: "+46 8 4468 7232" },
 ];
 
