@@ -14,8 +14,10 @@ var cs = {
   THB: "฿", // Thai Baht
   UAH: "₴", // Ukrainian Hryvnia
   VND: "₫", // Vietnamese Dong
+  SEK: "kr", // Swedish Krona
+  GEL: "₾", // Georgian Lari
 };
 
 export function currency_symbols(symbol) {
-  return cs[symbol];
+  return cs[symbol] ?? symbol ?? "";
 }

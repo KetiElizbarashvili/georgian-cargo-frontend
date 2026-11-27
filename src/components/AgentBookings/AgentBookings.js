@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useContext, Fragment } from "react";
+import React, { useState, useRef, useEffect, useContext, useCallback, Fragment } from "react";
 import agentGetBookings from "requests/agentGetBookings";
 import agentGetAllBookings from "requests/agentGetAllBookings";
 import { useRequest } from "hooks";
@@ -14,6 +14,7 @@ import agentDeleteBookings from "requests/agentDeleteBookings"
 import { toast } from "react-toastify";
 import { CSVLink, CSVDownload } from "react-csv";
 import BookNotesModal from "components/BookNotesModal";
+import AgentBookingCard from "./AgentBookingCard";
 
 const toastOptions = {
   position: toast.POSITION.TOP_RIGHT,
@@ -175,19 +176,19 @@ function AgentBookings() {
     setshowBookingDetailsModal(false);
   };
 
-  const openBookingDetailsModal = (book) => {
+  const openBookingDetailsModal = useCallback((book) => {
     setActiveBookingDetails(book);
     setshowBookingDetailsModal(true);
-  };
+  }, []);
 
   const closeNotesModalModal = () => {
     setShowNotesModal(false);
   };
 
-  const openNotesModalModal = (book) => {
+  const openNotesModalModal = useCallback((book) => {
     setActiveNotes(book);
     setShowNotesModal(true);
-  };
+  }, []);
 
   const closeHandleBookingForm = () => {
     setShowHandleBookingForm(false);
@@ -199,20 +200,18 @@ function AgentBookings() {
       return;
     }
     setStatus(status);
+    setCourierPhone(null);
+    setCourierNote(null);
     setShowHandleBookingForm(true);
   };
 
-  const selectBook = (book) => {
-    if (!itemsToProceed.some(item => book.id === item.id)) {
-      setItemsToProceed([...itemsToProceed, book]);
-    }
-    else {
-      setItemsToProceed(itemsToProceed.filter(function (obj) {
-        return obj.id !== book.id;
-      }));
-
-    }
-  };
+  const selectBook = useCallback((book) => {
+    setItemsToProceed((prev) =>
+      prev.some((item) => item.id === book.id)
+        ? prev.filter((obj) => obj.id !== book.id)
+        : [...prev, book]
+    );
+  }, []);
 
   const toggleAllBook = () => {
     if (itemsToProceed.length === books.length) {
@@ -221,10 +220,6 @@ function AgentBookings() {
       setItemsToProceed(books);
       // books.map(x => selectBook(x));
     }
-  };
-
-  const isChecked = (book) => {
-    return itemsToProceed.find(x => x.id === book.id) ? true : false;
   };
 
   const proceedBooks = () => {
@@ -268,7 +263,8 @@ function AgentBookings() {
           }
           setBookingStatusUpdatingStatus(false);
         }).catch((e) => {
-          // console.log(e.data);
+          toast.error(e?.response?.data?.message || "Failed to update booking status.", toastOptions);
+          setBookingStatusUpdatingStatus(false);
         });
     }
   };
@@ -353,7 +349,10 @@ function AgentBookings() {
       </Row>
       <Row className="mt-2">
         <Col xs={12} md={4}>
-          <input type={"text"} placeholder={"Search by name or phone…"} className={"form-control"} value={bookingFilter.q} onChange={({ target: { value } }) => { updateFilter({ key: 'q', value }) }} />
+          <input type={"text"} placeholder={"Search by name or phone…"} className={"form-control"} value={bookingFilter.q}
+            onChange={({ target: { value } }) => { updateFilter({ key: 'q', value }) }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); getBookingsForAgent(); } }}
+          />
         </Col>
         <Col xs={12} md={2} className="mt-1 mt-md-0">
           <Button variant={"primary"} block onClick={() => getBookingsForAgent()}>Search</Button>
@@ -441,158 +440,17 @@ function AgentBookings() {
             </div>
           )}
 
-          {!loadingBooks && (books?.length > 0 || books !== undefined) && books?.map((book, i) => (
-            <>
-              <div className="col-sm-12 col-md-6 col-lg-4 col-xl-2 rounded mb-3" style={getBookBorderStyle(book)} key={i}>
-                <div className="tab-content" id="nav-tabContent">
-                  <div className="tab-pane fade show active" id={"nav-booking-" + i} role="tabpanel" aria-labelledby={"nav-booking-tab-" + i}>
-                    <div className="p-1 shadow-none">
-                      <div className="row">
-                        <div className="my-auto p-0">
-                          <div className="row m-0" style={{ width: "100%" }}>
-                            <div className="col-2">
-                              <span class="badge bg-success" title={book.id}>{book.id}</span>
-                            </div>
-                            <div className="col-2">
-                              <input className="form-check-input" type="checkbox" id="flexCheckDefault" style={{ zoom: "1.4" }}
-                                checked={isChecked(book)}
-                                onChange={(e) => selectBook(book)} />
-                            </div>
-                            <div className="col-4">
-                              <button className="btn btn-outline-info p-1 btn-sm " onClick={() => openBookingDetailsModal(book)}>
-                                Details
-                              </button>
-                            </div>
-                            <div className="col-4">
-                              <button className={"btn btn-sm p-1 " + (book.web_notes?.concat(book.book_notes)?.filter(mp => mp.body.includes('@[' + auth.staff.username + ']')).length > 0 && book.book_notes[0]?.seen === 0 ? 'shake btn-warning' : 'btn-outline-danger')} onClick={() => openNotesModalModal({ ...book, booking: book.id, notes: book.web_notes?.concat(book.book_notes) })}>
-                                <i className="me-1 bi bi-card-list"></i>({book.web_notes?.concat(book.book_notes)?.length > 9 ? '9+' : book.web_notes?.concat(book.book_notes)?.length})
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-6 my-auto">
-                          {/* <input className="form-check-input" type="checkbox" id="flexCheckDefault" style={{ zoom: "2" }}
-                            checked={isChecked(book)}
-                            onChange={(e) => selectBook(book)} /> */}
-                        </div>
-                      </div>
-                      {/* <hr className="mt-1 mb-1" /> */}
-                      <div className="row">
-                        <div className="col-12 col-sm-6">
-                          {/* <button className="btn btn-outline-info mt-1 mb-1 btn-sm p-1 " onClick={() => openBookingDetailsModal(book)}>
-                            Details
-                          </button> */}
-                        </div>
-                        <div className="col-12 col-sm-6">
-                          {/* <button className="btn btn-outline-danger mb-1 mt-1 btn-sm p-1  " onClick={() => openNotesModalModal(book)}>
-                            Notes({book.web_notes.concat(book.book_notes) .length})
-                          </button> */}
-                        </div>
-
-                      </div>
-                      {/* <small className="text-center">Booking ID: {book.id}</small>
-                      <div className="mb-2 text-center">
-                        <input className="form-check-input" type="checkbox" id="flexCheckDefault" style={{ zoom: "2" }}
-                          checked={isChecked(book)}
-                          onChange={(e) => selectBook(book)} />
-                      </div> */}
-                      <hr className="mt-1 mb-1" />
-                      <div className="d-flex justify-content-between">
-                        <div className="d-flex flex-row align-items-center">
-                          <div className="ms-2 c-details">
-                            <h6 className="mb-0">{book.ci_name}</h6> <span>
-                              {
-                                moment(book.courier_visit_date).format(
-                                  "D MMMM, YYYY"
-                                )}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="badge"> <span style={{ fontSize: "20px" }}>{flagEmoji(book.source_country)}</span> </div>
-                      </div>
-                      <div className="mt-3">
-                        <span>
-                          {
-                            book.finished === 1 && book.canceled_at === null && (
-                              <span style={{ fontSize: "14px" }} className="text-success">Picked Up at:&nbsp;
-                                {
-                                  moment(book.finished_at).format(
-                                    "D MMMM, YYYY, h:mm:ss a"
-                                  )}
-                              </span>
-                            )
-                          }
-                          {
-                            book.canceled_at !== null && (
-                              <span style={{ fontSize: "14px" }} className="text-danger">Canceled at: &nbsp;
-                                {
-                                  moment(book.canceled_at).format(
-                                    "D MMMM, YYYY, h:mm:ss a"
-                                  )}
-                              </span>
-                            )
-                          }
-                          {
-                            book.finished === 0 && book.courier_phone !== null && (
-                              <span style={{ fontSize: "14px" }} className="text-info">Handled at: &nbsp;
-                                {
-                                  moment(book.handled_at).format(
-                                    "D MMMM, YYYY, h:mm:ss a"
-                                  )}
-                              </span>
-                            )
-                          }
-                          {
-                            book.finished === 0 && book.courier_phone === null && (
-                              <>
-                                <span style={{ fontSize: "14px" }} className="text-dark">Pending</span>
-                              </>
-                            )
-                          }
-                        </span>
-                        <hr className="mt-1 mb-1" />
-                        <span style={{ fontSize: "13px" }}>
-                          {book.ci_name}
-                          <br />
-                          Address phone: <a href={'tel:' + book.ci_phone}>{book.ci_phone}</a>
-                          <br />
-                          User phone:<a href={'tel:' + book.phone}> {book.phone}</a>
-                          <br />
-                          {book.email}
-                          <br />
-                          {book.ci_address_line_1}
-                          <br />
-                          {book.ci_address_line_2}
-                          <br />
-                          {book.ci_address_postal_code}
-                        </span>
-
-                      </div>
-                    </div>
-
-                    {/* ・ */}
-
-                  </div>
-                  {/* {(isAdmin || isSubAdmin || viewBookNotes) && (
-                    <div className="tab-pane fade" id={"nav-notes-" + i} role="tabpanel" aria-labelledby={"nav-notes-tab-" + i}>
-                      <div className="form-floating mt-2">
-                        <textarea
-                          disabled={!editBookNotes}
-                          className="form-control"
-                          onChange={(e) => updateNote(book.id, e.target.value)}
-                          placeholder="Leave a note here" id="floatingTextarea2" style={{ height: "300px" }}>{book.notes}</textarea>
-                        <label for="floatingTextarea2">Notes</label>
-                      </div>
-                      {(editBookNotes || isAdmin || isSubAdmin) && (
-                        <button className="btn btn-sm btn-primary mt-2 mb-4 float-end " onClick={() => handleUpdateNote(book.id)}>Update</button>
-                      )}
-                    </div>
-                  )} */}
-                </div>
-              </div >
-
-            </>
-
+          {!loadingBooks && (books?.length > 0 || books !== undefined) && books?.map((book) => (
+            <AgentBookingCard
+              key={book.id}
+              book={book}
+              checked={itemsToProceed.some((x) => x.id === book.id)}
+              staffId={auth.staff.id}
+              staffUsername={auth.staff.username}
+              onToggleCheck={selectBook}
+              onOpenDetails={openBookingDetailsModal}
+              onOpenNotes={openNotesModalModal}
+            />
           ))}
 
         </div>
@@ -650,8 +508,8 @@ function AgentBookings() {
                     <div className="mt-3">
                       <span>
                         {
-                          book.finished === 1 && book.courier_phone !== null && (
-                            <span className="text-success">Picked Up at:&nbsp;
+                          book.finished === 1 && book.canceled_at === null && (
+                            <span className="text-success">Finished at:&nbsp;
                               {
                                 moment(book.finished_at).format(
                                   "D MMMM, YYYY, h:mm:ss a"
@@ -660,7 +518,7 @@ function AgentBookings() {
                           )
                         }
                         {
-                          book.finished === 1 && book.courier_phone === null && (
+                          book.canceled_at !== null && (
                             <span className="text-danger">Canceled at: &nbsp;
                               {
                                 moment(book.canceled_at).format(
@@ -715,8 +573,8 @@ function AgentBookings() {
                   <input type="text" className={"form-control"}
                     id="courierphone" placeholder="Courier Note" name="courier_note"
                     value={courierNote}
-                    {...register("courier_note", { required: false })}
-                    onChange={(e) => setCourierNote(e.target.value)}
+                    autoComplete="off"
+                    {...register("courier_note", { required: false, onChange: (e) => setCourierNote(e.target.value) })}
                   />
                 </div>
               </div>
@@ -727,8 +585,8 @@ function AgentBookings() {
                   <input type="text" className={"form-control " + (errors.courier_phone ? 'border border-danger' : '')}
                     id="courierphone" placeholder="Courier phone" name="courier_phone"
                     value={courierPhone}
-                    {...register("courier_phone", { required: true })}
-                    onChange={(e) => setCourierPhone(e.target.value)}
+                    autoComplete="off"
+                    {...register("courier_phone", { required: true, onChange: (e) => setCourierPhone(e.target.value) })}
                   />
                 </div>
               </div>

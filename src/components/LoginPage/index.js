@@ -32,6 +32,7 @@ const LoginPage = () => {
   const [isBook, setIsBook] = useState(false);
 
   const registerPath = history.location.pathname.replace("login", "register");
+  const forgotPasswordPath = history.location.pathname.replace("login", "forgot-password");
 
   const onChangeHandler = ({ target: { name, value } }) => {
     setUser((prev) => ({ ...prev, [name]: value }));
@@ -112,8 +113,8 @@ const LoginPage = () => {
               value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
               message: "invalid email address",
             },
+            onChange: onChangeHandler,
           })}
-          onChange={onChangeHandler}
         />
         {errors.username && <span className="gc-auth-form__error">{errors.username.message}</span>}
       </div>
@@ -130,8 +131,8 @@ const LoginPage = () => {
             className={`gc-auth-form__input${errors.password ? " gc-auth-form__input--error" : ""}`}
             {...register("password", {
               required: { value: true, message: "This field is required" },
+              onChange: onChangeHandler,
             })}
-            onChange={onChangeHandler}
             onKeyDown={(e) => e.key === "Enter" && handleSubmit(loginUser)()}
           />
           <button
@@ -147,7 +148,7 @@ const LoginPage = () => {
       </div>
 
       <div className="gc-auth-form__meta">
-        <Link to="/forgot-password" className="gc-auth-form__link">Forgot password?</Link>
+        <Link to={forgotPasswordPath} className="gc-auth-form__link">Forgot password?</Link>
       </div>
 
       <button type="button" className="gc-auth-form__submit" onClick={handleSubmit(loginUser)}>

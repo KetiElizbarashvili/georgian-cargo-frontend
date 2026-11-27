@@ -56,7 +56,7 @@ const RegisterPage = () => {
     registerUser(user)
       .then((e) => {
         if (e.data.error === true && e.data.email_exists === true) {
-          history.push("/forgot-password");
+          history.push(history.location.pathname.replace("register", "forgot-password"));
         }
         if (e.data.error === true) {
           toast.error(e.data.message);
@@ -119,6 +119,28 @@ const RegisterPage = () => {
         </p>
       </div>
 
+      <div className="gc-auth-form__field">
+        <label className="gc-auth-form__label" htmlFor="regName">Full name</label>
+        <input
+          type="text"
+          id="regName"
+          name="name"
+          value={user.name}
+          placeholder="John Smith"
+          className={`gc-auth-form__input${errors.name ? " gc-auth-form__input--error" : ""}`}
+          {...register("name", {
+            required: { value: true, message: "This field is required" },
+            maxLength: { value: 32, message: "Too Many Characters. maximum: 32" },
+            pattern: {
+              value: /^[ a-z]*$/i,
+              message: "invalid name, please use only characters and spaces",
+            },
+          })}
+          onChange={onChangeHandler}
+        />
+        {errors.name && <span className="gc-auth-form__error">{errors.name.message}</span>}
+      </div>
+
       <div className="gc-auth-form__grid">
         <div className="gc-auth-form__field">
           <label className="gc-auth-form__label" htmlFor="regUsername">Username</label>
@@ -143,48 +165,26 @@ const RegisterPage = () => {
         </div>
 
         <div className="gc-auth-form__field">
-          <label className="gc-auth-form__label" htmlFor="regName">Full name</label>
+          <label className="gc-auth-form__label" htmlFor="regEmail">Email address</label>
           <input
-            type="text"
-            id="regName"
-            name="name"
-            value={user.name}
-            placeholder="John Smith"
-            className={`gc-auth-form__input${errors.name ? " gc-auth-form__input--error" : ""}`}
-            {...register("name", {
+            type="email"
+            id="regEmail"
+            name="email"
+            value={user.email}
+            placeholder="you@example.com"
+            className={`gc-auth-form__input${errors.email ? " gc-auth-form__input--error" : ""}`}
+            {...register("email", {
               required: { value: true, message: "This field is required" },
-              maxLength: { value: 32, message: "Too Many Characters. maximum: 32" },
+              maxLength: { value: 255, message: "Too Many Characters. maximum: 255" },
               pattern: {
-                value: /^[ a-z]*$/i,
-                message: "invalid name, please use only characters and spaces",
+                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                message: "invalid email address",
               },
             })}
             onChange={onChangeHandler}
           />
-          {errors.name && <span className="gc-auth-form__error">{errors.name.message}</span>}
+          {errors.email && <span className="gc-auth-form__error">{errors.email.message}</span>}
         </div>
-      </div>
-
-      <div className="gc-auth-form__field">
-        <label className="gc-auth-form__label" htmlFor="regEmail">Email address</label>
-        <input
-          type="email"
-          id="regEmail"
-          name="email"
-          value={user.email}
-          placeholder="you@example.com"
-          className={`gc-auth-form__input${errors.email ? " gc-auth-form__input--error" : ""}`}
-          {...register("email", {
-            required: { value: true, message: "This field is required" },
-            maxLength: { value: 255, message: "Too Many Characters. maximum: 255" },
-            pattern: {
-              value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-              message: "invalid email address",
-            },
-          })}
-          onChange={onChangeHandler}
-        />
-        {errors.email && <span className="gc-auth-form__error">{errors.email.message}</span>}
       </div>
 
       <div className="gc-auth-form__field">
@@ -268,15 +268,6 @@ const RegisterPage = () => {
         </div>
       </div>
 
-      <button
-        type="button"
-        className="gc-auth-form__submit"
-        onClick={handleSubmit(OnSubmitHandler)}
-        disabled={isRegistering}
-      >
-        {isRegistering ? <Spinner animation="border" size="sm" /> : "Create account"}
-      </button>
-
       {(isGoogleAuthEnabled || isFacebookAuthEnabled) && (
         <>
           <div className="gc-auth-divider"><span>or register with</span></div>
@@ -308,6 +299,15 @@ const RegisterPage = () => {
           </div>
         </>
       )}
+
+      <button
+        type="button"
+        className="gc-auth-form__submit"
+        onClick={handleSubmit(OnSubmitHandler)}
+        disabled={isRegistering}
+      >
+        {isRegistering ? <Spinner animation="border" size="sm" /> : "Create account"}
+      </button>
 
       <p className="gc-auth-form__footer">
         Already have an account?{" "}

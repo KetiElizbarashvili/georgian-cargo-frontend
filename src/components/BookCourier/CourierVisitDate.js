@@ -1,16 +1,21 @@
-import { useForm } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 import { useEffect, useState } from "react";
 
-const CourierVisitDate = ({ book, setBook, bookItemObj, proceedNextFieldSet, updateBook }) => {
-  const { register, setValue, handleSubmit, formState: { errors } } = useForm();
+const CourierVisitDate = ({ book, setBook, bookItemObj, updateBook }) => {
+  const { register, setValue, trigger, formState: { errors } } = useFormContext();
   const [showInfo, setShowInfo] = useState(true);
-  const [atLeastOneSelected, setAtLeastOneSelected] = useState(true);
 
   useEffect(() => {
     setValue("parcels_count", book.items.length);
   }, [book.items]);
 
-  const validDate = (d) => new Date(d).setHours(24, 0, 0, 0) > new Date().setHours(0, 0, 0, 0);
+  // Re-validate the service-type gate once `book` has actually settled to the new
+  // value — validating synchronously inside the radio's onChange would race against
+  // the still-pending setBook() update and see the stale value.
+  useEffect(() => {
+    if (errors.service_type_ok) trigger("service_type_ok");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book.drop_off, book.home_collection]);
 
   const updateCount = (delta) => {
     if (delta === "-") {
@@ -25,9 +30,9 @@ const CourierVisitDate = ({ book, setBook, bookItemObj, proceedNextFieldSet, upd
   return (
     <div className="gc-book-step-panel">
       <div className="gc-book-step-panel__header">
-        <h3 className="gc-book-step-panel__title">Visit date, parcel count & service</h3>
+        <h3 className="gc-book-step-panel__title">Parcel count & service</h3>
         <p className="gc-book-step-panel__hint">
-          It's best to book the day before. Choose home collection or drop-off.
+          Choose home collection or drop-off — our agent will contact you to arrange a visit date and time.
         </p>
       </div>
 
@@ -42,23 +47,6 @@ const CourierVisitDate = ({ book, setBook, bookItemObj, proceedNextFieldSet, upd
       )}
 
       <div className="gc-book-step-panel__grid">
-        {/* Date */}
-        <div className="gc-form__field">
-          <label className="gc-form__label" htmlFor="visit_date">Courier visit date</label>
-          <input
-            type="date"
-            id="visit_date"
-            className={"gc-form__input" + (errors.visit_date ? " gc-form__input--error" : "")}
-            value={book.visit_date?.slice(0, 10) || ""}
-            {...register("visit_date", {
-              required: "Required",
-              validate: (v) => validDate(v) || "Date must be in the future",
-            })}
-            onChange={({ target: { value } }) => updateBook("visit_date", value)}
-          />
-          {errors.visit_date && <span className="gc-form__error">{errors.visit_date.message}</span>}
-        </div>
-
         {/* Parcel count */}
         <div className="gc-form__field">
           <label className="gc-form__label" htmlFor="parcels_count">Number of parcels</label>
@@ -110,22 +98,16 @@ const CourierVisitDate = ({ book, setBook, bookItemObj, proceedNextFieldSet, upd
               <small>Courier visits your address</small>
             </label>
           </div>
-          {!atLeastOneSelected && (
-            <span className="gc-form__error">Please select a service type</span>
+          <input
+            type="hidden"
+            {...register("service_type_ok", {
+              validate: () => (book.home_collection || book.drop_off) ? true : "Please select a service type",
+            })}
+          />
+          {errors.service_type_ok && (
+            <span className="gc-form__error">{errors.service_type_ok.message}</span>
           )}
         </div>
-      </div>
-
-      <div className="gc-book-step-panel__footer">
-        <button
-          type="button"
-          className="gc-btn gc-btn--primary"
-          onClick={handleSubmit(
-            (book.home_collection || book.drop_off) ? proceedNextFieldSet : () => setAtLeastOneSelected(false)
-          )}
-        >
-          Next <i className="bi bi-arrow-right-short" aria-hidden="true"></i>
-        </button>
       </div>
     </div>
   );

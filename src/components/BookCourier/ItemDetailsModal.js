@@ -35,7 +35,7 @@ const ItemDetailsModal = ({
         </div>
 
         <div className="gc-modal__body">
-          <form className="gc-form" onSubmit={(e) => e.preventDefault()}>
+          <form className="gc-form" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <div className="gc-form__field">
               <label className="gc-form__label" htmlFor="item-weight">Weight (kg)</label>
               <div className="gc-book-counter" style={{ maxWidth: "200px" }}>
@@ -51,8 +51,8 @@ const ItemDetailsModal = ({
                     required: "Required",
                     valueAsNumber: true,
                     validate: (v) => v > 0 || "Must be > 0",
+                    onChange: (e) => onTodoChange("item.weight", e.target.value),
                   })}
-                  onChange={(e) => onTodoChange("item.weight", e.target.value)}
                 />
                 <span className="gc-book-counter__unit">kg</span>
               </div>
@@ -67,8 +67,11 @@ const ItemDetailsModal = ({
                 className={"gc-form__input" + (errors.dimensions ? " gc-form__input--error" : "")}
                 placeholder="e.g. 20cm × 30cm × 50cm"
                 value={itemObj?.item.dimensions || ""}
-                {...register("dimensions", { required: "Required", maxLength: { value: 255, message: "Max 255" } })}
-                onChange={(e) => onTodoChange("item.dimensions", e.target.value)}
+                {...register("dimensions", {
+                  required: "Required",
+                  maxLength: { value: 255, message: "Max 255" },
+                  onChange: (e) => onTodoChange("item.dimensions", e.target.value),
+                })}
               />
               <span className="gc-form__hint">Width × Length × Height</span>
               {errors.dimensions && <span className="gc-form__error">{errors.dimensions.message}</span>}
@@ -82,8 +85,11 @@ const ItemDetailsModal = ({
                 className={"gc-form__input" + (errors.value ? " gc-form__input--error" : "")}
                 placeholder="e.g. 100 EUR"
                 value={itemObj?.item.value || ""}
-                {...register("value", { required: "Required", maxLength: { value: 255, message: "Max 255" } })}
-                onChange={(e) => onTodoChange("item.value", e.target.value)}
+                {...register("value", {
+                  required: "Required",
+                  maxLength: { value: 255, message: "Max 255" },
+                  onChange: (e) => onTodoChange("item.value", e.target.value),
+                })}
               />
               <span className="gc-form__hint">Declared market value of this item</span>
               {errors.value && <span className="gc-form__error">{errors.value.message}</span>}
@@ -97,8 +103,11 @@ const ItemDetailsModal = ({
                 rows={3}
                 placeholder="What's inside? e.g. clothes, electronics…"
                 value={itemObj?.item.details || ""}
-                {...register("details", { required: "Required", maxLength: { value: 255, message: "Max 255" } })}
-                onChange={(e) => onTodoChange("item.details", e.target.value)}
+                {...register("details", {
+                  required: "Required",
+                  maxLength: { value: 255, message: "Max 255" },
+                  onChange: (e) => onTodoChange("item.details", e.target.value),
+                })}
               />
               {errors.details && <span className="gc-form__error">{errors.details.message}</span>}
             </div>

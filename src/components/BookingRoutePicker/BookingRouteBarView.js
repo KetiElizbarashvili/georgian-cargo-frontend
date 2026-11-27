@@ -40,7 +40,7 @@ export function BookingRouteBarView({ booking, showAddressWarning = true }) {
             className="gc-booking-bar__select"
             aria-label="Source country"
           >
-            {Object.getOwnPropertyNames(Steps).map((st) => (
+            {Steps.map((st) => (
               <option key={st} value={st.toUpperCase()}>
                 {windowWidth < 400
                   ? countryListAllIsoData.find((x) => x.value === st.toUpperCase()).value

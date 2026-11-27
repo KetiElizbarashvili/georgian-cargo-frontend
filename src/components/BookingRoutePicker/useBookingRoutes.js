@@ -7,6 +7,7 @@ import useRequest from "hooks/useRequest";
 import getRoutes from "requests/getRoutes";
 import getRoutePairs from "requests/getRoutePairs";
 import countryListAllIsoData from "utils/CountryList";
+import { history } from "components/History";
 
 const toastOptions = {
   position: toast.POSITION.TOP_RIGHT,
@@ -61,7 +62,7 @@ export function useBookingRoutes() {
       return;
     }
     const from = auth?.isLoggedIn ? (auth?.sourceCountry?.toUpperCase() || sourceCountry) : sourceCountry;
-    window.location.href = `/book-a-courier/${from}/${destinationCountry}`;
+    history.push(`${history.location.pathname}/book-a-courier/${from}/${destinationCountry}`);
   };
 
   const validDestinations = routePairs.length > 0

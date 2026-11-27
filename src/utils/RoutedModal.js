@@ -11,9 +11,10 @@ const ModalPortal = ({ children, onOverlayClick }) =>
     document.getElementById("modal_root")
   );
 
-const RoutedModal = ({ header, children, className = "" }) => {
+const RoutedModal = ({ header, children, className = "", onClose }) => {
   const ref = useRef(null);
   const [clickedOutside, setClickedOutside] = useState(false);
+  const close = onClose || (() => history.replace(backURL()));
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -26,7 +27,7 @@ const RoutedModal = ({ header, children, className = "" }) => {
   }, []);
 
   const onOverlayClick = () => {
-    if (clickedOutside) history.replace(backURL());
+    if (clickedOutside) close();
     setClickedOutside(false);
   };
 
@@ -36,7 +37,7 @@ const RoutedModal = ({ header, children, className = "" }) => {
         <button
           type="button"
           className="gc-auth-modal__close"
-          onClick={() => history.replace(backURL())}
+          onClick={close}
           aria-label="Close"
         >
           <i className="bi bi-x-lg" aria-hidden="true"></i>

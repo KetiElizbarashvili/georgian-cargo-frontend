@@ -5,10 +5,12 @@ import { history } from "components/History";
 import { toast } from "react-toastify";
 import { Spinner } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import backURL from "utils/backURL";
 
 const ForgotPasswordForm = () => {
   const [email, setEmail] = useState("");
   const [submit, isSubmitting] = useRequest(forgotPassword);
+  const loginPath = history.location.pathname.replace("forgot-password", "login");
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -16,7 +18,7 @@ const ForgotPasswordForm = () => {
     submit({ email, remember_token: true })
       .then(() => {
         toast.success("If we have this email on file, you will receive a reset link shortly.");
-        history.push("/home");
+        history.replace(backURL());
       })
       .catch(() => {});
   };
@@ -54,7 +56,7 @@ const ForgotPasswordForm = () => {
 
       <p className="gc-auth-form__footer">
         Remembered it?{" "}
-        <Link to="/home/login" className="gc-auth-form__link">Sign in</Link>
+        <Link to={loginPath} className="gc-auth-form__link">Sign in</Link>
       </p>
     </div>
   );

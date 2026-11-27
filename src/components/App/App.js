@@ -1,8 +1,10 @@
 import React from "react";
 import { Switch, Route, Router } from "react-router";
+import { ToastContainer } from "react-toastify";
 import { AuthContextProvider } from "context";
 import { history } from "components/History";
 import { ClientRoutes, AdminRoutes } from "routes";
+import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 
 class ErrorBoundary extends React.Component {
@@ -57,6 +59,7 @@ function App() {
           <Route path="/" component={ClientRoutes} />
         </Switch>
       </Router>
+      <ToastContainer />
     </AuthContextProvider>
     </ErrorBoundary>
   );

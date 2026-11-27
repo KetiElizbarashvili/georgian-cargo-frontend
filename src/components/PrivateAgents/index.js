@@ -493,14 +493,13 @@ const PrivateAgents = () => {
                                 <div className="form-group mb-3">
                                     <label htmlFor="exampleInputPassword">New password</label>
                                     <input type="password" className="form-control" id="exampleInputPassword"
-                                        {...register("new_password", { required: true, minLength: 8 })}
-                                        onChange={e => {
-                                            // setValue(e.target.value);
-                                            setPasswordObj({ ...passwordObj, new_password: e.target.value })
-                                            trigger();
-
-                                        }
-                                        }
+                                        {...register("new_password", {
+                                            required: true, minLength: 8,
+                                            onChange: e => {
+                                                setPasswordObj({ ...passwordObj, new_password: e.target.value })
+                                                trigger();
+                                            }
+                                        })}
                                     />
                                     {errors.password && <p className="text-danger d-block w-full">{errors.new_password?.message}</p>}
                                 </div>
@@ -513,14 +512,11 @@ const PrivateAgents = () => {
                                                     return "Your passwords do not match";
                                                 }
                                             },
+                                            onChange: e => {
+                                                setPasswordObj({ ...passwordObj, confirm_password: e.target.value })
+                                                trigger();
+                                            }
                                         })}
-                                        onChange={e => {
-                                            // setValue(e.target.value);
-                                            setPasswordObj({ ...passwordObj, confirm_password: e.target.value })
-                                            trigger();
-
-                                        }
-                                        }
                                     />
                                     {errors.confirm_password && <p className="text-danger d-block w-full">{errors.confirm_password?.message}</p>}
                                 </div>

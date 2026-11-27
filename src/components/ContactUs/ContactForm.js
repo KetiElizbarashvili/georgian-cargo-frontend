@@ -18,6 +18,7 @@ const ContactFormFields = ({
   setContactObj,
   errors,
   register,
+  setValue,
   messageIsSending,
   onSubmit,
 }) => (
@@ -49,8 +50,8 @@ const ContactFormFields = ({
           {...register("firstName", {
             required: { value: true, message: "This field is required" },
             maxLength: { value: 25, message: "Too Many Characters. maximum: 25" },
+            onChange: (e) => setContactObj({ ...contactObj, firstName: e.target.value }),
           })}
-          onChange={(e) => setContactObj({ ...contactObj, firstName: e.target.value })}
         />
         {errors.firstName && <span className="gc-contact-form__error">{errors.firstName.message}</span>}
       </div>
@@ -66,8 +67,8 @@ const ContactFormFields = ({
           {...register("lastName", {
             required: { value: false, message: "This field is required" },
             maxLength: { value: 25, message: "Too Many Characters. maximum: 25" },
+            onChange: (e) => setContactObj({ ...contactObj, lastName: e.target.value }),
           })}
-          onChange={(e) => setContactObj({ ...contactObj, lastName: e.target.value })}
         />
         {errors.lastName && <span className="gc-contact-form__error">{errors.lastName.message}</span>}
       </div>
@@ -89,8 +90,8 @@ const ContactFormFields = ({
               message: "invalid email address",
             },
             maxLength: { value: 255, message: "Too Many Characters. maximum: 255" },
+            onChange: (e) => setContactObj({ ...contactObj, email: e.target.value }),
           })}
-          onChange={(e) => setContactObj({ ...contactObj, email: e.target.value })}
         />
         {errors.email && <span className="gc-contact-form__error">{errors.email.message}</span>}
       </div>
@@ -114,7 +115,7 @@ const ContactFormFields = ({
             required: { value: false, message: "This field is required" },
             maxLength: { value: 64, message: "Too Many Characters. maximum: 64" },
           })}
-          onChange={(phone) => setContactObj({ ...contactObj, phone })}
+          onChange={(phone) => { setContactObj({ ...contactObj, phone }); setValue("phone", phone); }}
         />
         {errors.phone && <span className="gc-contact-form__error">{errors.phone.message}</span>}
       </div>
@@ -131,8 +132,8 @@ const ContactFormFields = ({
         {...register("body", {
           required: { value: true, message: "This field is required" },
           maxLength: { value: 999, message: "Too Many Characters. maximum: 999" },
+          onChange: (e) => setContactObj({ ...contactObj, body: e.target.value }),
         })}
-        onChange={(e) => setContactObj({ ...contactObj, body: e.target.value })}
       />
       {errors.body && <span className="gc-contact-form__error">{errors.body.message}</span>}
     </div>
@@ -151,7 +152,7 @@ const ContactFormFields = ({
 
 const ContactForm = ({ selectedEnquery, layout = "default" }) => {
   const [contactUsReq] = useRequest(contactUs);
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm();
   const [messageIsSending, setMessageIsSending] = useState(false);
   const [contactObj, setContactObj] = useState({
     enquery: selectedEnquery ?? "General",
@@ -189,6 +190,7 @@ const ContactForm = ({ selectedEnquery, layout = "default" }) => {
       setContactObj={setContactObj}
       errors={errors}
       register={register}
+      setValue={setValue}
       messageIsSending={messageIsSending}
       onSubmit={() => handleSubmit(sendContactFormMessage)()}
     />

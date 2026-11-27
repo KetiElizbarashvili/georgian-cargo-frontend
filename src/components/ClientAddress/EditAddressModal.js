@@ -70,6 +70,7 @@ const EditAddressModal = ({
                 className="gc-form__input"
                 value={addresses.address_line_1 || ""}
                 placeholder="e.g. 12 High Street"
+                autoComplete="off"
                 onChange={(e) => onTodoChange("address_line_1", e.target.value)}
               />
             </div>
@@ -84,6 +85,7 @@ const EditAddressModal = ({
                 className="gc-form__input"
                 value={addresses.address_line_2 || ""}
                 placeholder="Apartment, suite, etc."
+                autoComplete="off"
                 onChange={(e) => onTodoChange("address_line_2", e.target.value)}
               />
             </div>
@@ -96,6 +98,7 @@ const EditAddressModal = ({
                 className="gc-form__input"
                 value={addresses.address_postal_code || ""}
                 placeholder="e.g. SW1A 1AA"
+                autoComplete="off"
                 onChange={(e) => onTodoChange("address_postal_code", e.target.value)}
               />
             </div>

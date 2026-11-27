@@ -576,8 +576,8 @@ function ItemTable() {
                                             value: true,
                                             message: "This field is required"
                                         },
+                                        onChange: (e) => handleUpdateTrgt(e, 'sender'),
                                     })}
-                                    onChange={(e) => handleUpdateTrgt(e, 'sender')}
                                     type="text" name="name" className="form-control position-relative" id="floatingInput" placeholder="" />
                                 <label for="floatingInput">Sender Name</label>
                                 {errors.name && <p className="text-danger d-block w-full">{errors.name?.message}</p>}
@@ -613,8 +613,8 @@ function ItemTable() {
                                             value: true,
                                             message: "This field is required"
                                         },
+                                        onChange: (e) => handleUpdateTrgt(e, toUpdate.target),
                                     })}
-                                    onChange={(e) => handleUpdateTrgt(e, toUpdate.target)}
                                     type="text" name="phone" className="form-control" id="floatingInput" placeholder="" />
                                 <label for="floatingInput">Sender Phone</label>
                                 {errors.phone && <p className="text-danger d-block w-full">{errors.phone?.message}</p>}
@@ -630,9 +630,9 @@ function ItemTable() {
                                         pattern: {
                                             value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
                                             message: "invalid email address"
-                                        }
+                                        },
+                                        onChange: (e) => handleUpdateTrgt(e, toUpdate.target),
                                     })}
-                                    onChange={(e) => handleUpdateTrgt(e, toUpdate.target)}
                                     type="email" name="email" className="form-control" id="floatingInput" placeholder="" />
                                 <label for="floatingInput">Sender Email</label>
                                 {errors.email && <p className="text-danger d-block w-full">{errors.email.message}</p>}
@@ -645,8 +645,8 @@ function ItemTable() {
                                             value: true,
                                             message: "This field is required"
                                         },
+                                        onChange: (e) => handleUpdateTrgt(e, toUpdate.target),
                                     })}
-                                    onChange={(e) => handleUpdateTrgt(e, toUpdate.target)}
                                     type="text" name="address_line_1" className="form-control" id="floatingInput" placeholder="" />
                                 <label for="floatingInput">Sender Address line 1</label>
                                 {errors.address_line_1 && <p className="text-danger d-block w-full">{errors.address_line_1.message}</p>}
@@ -660,8 +660,8 @@ function ItemTable() {
                                             value: false,
                                             message: "This field is required"
                                         },
+                                        onChange: (e) => handleUpdateTrgt(e, toUpdate.target),
                                     })}
-                                    onChange={(e) => handleUpdateTrgt(e, toUpdate.target)}
                                     type="text" name="address_line_2" className="form-control" id="floatingInput" placeholder="" />
                                 <label for="floatingInput">Sender Address line 2</label>
                                 {errors.address_line_2 && <p className="text-danger d-block w-full">{errors.address_line_2.message}</p>}
@@ -675,8 +675,8 @@ function ItemTable() {
                                             value: true,
                                             message: "This field is required"
                                         },
+                                        onChange: (e) => handleUpdateTrgt(e, toUpdate.target),
                                     })}
-                                    onChange={(e) => handleUpdateTrgt(e, toUpdate.target)}
                                     type="text" name="postal_code" className="form-control" id="floatingInput" placeholder="" />
                                 <label for="floatingInput">Sender postal code</label>
                                 {errors.postal_code && <p className="text-danger d-block w-full">{errors.postal_code.message}</p>}
@@ -689,8 +689,8 @@ function ItemTable() {
                                             value: true,
                                             message: "This field is required"
                                         },
+                                        onChange: (e) => handleUpdateTrgt(e, toUpdate.target),
                                     })}
-                                    onChange={(e) => handleUpdateTrgt(e, toUpdate.target)}
                                     type="text" name="country_code" className="form-control" id="floatingInput" placeholder="">
                                     {console.log(routes)}
                                     {routes && [...new Map(routes.map(v => [v.sourceCountryCode, v])).values()].map((route, i) => (

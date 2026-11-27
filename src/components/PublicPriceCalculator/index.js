@@ -16,7 +16,7 @@ export const PublicPriceCalculator = ({ allRoutesData, routePairs = [], redirect
         parcel_type: "PARCEL",
         weight: '',
         packaging: 1,
-        min_price: 0
+        min_price: 1
     });
 
     const hasInputs = calculatePricesData.source_country_code !== ''
@@ -26,17 +26,15 @@ export const PublicPriceCalculator = ({ allRoutesData, routePairs = [], redirect
     useEffect(() => {
         if (hasInputs) {
             setRouteError(false);
-            calculateCargoPricesPublicReq({ ...calculatePricesData, collection_option: "HOME", delivery_option: "HOME" }).then((res) => {
+            calculateCargoPricesPublicReq(calculatePricesData).then((res) => {
                 let obj = res.data.prices;
-                const hasDoorService =
-                    calculatePricesData.collection_option === 'HOME' ||
-                    calculatePricesData.delivery_option === 'HOME';
                 setCalculatedPrice({
                     currency: currency_symbols(obj.currency_code),
                     value: parseFloat(
                         obj.freight_price
                         + obj.packaging_price
-                        + (hasDoorService ? obj.delivery_price : 0)
+                        + obj.pickup_price
+                        + obj.delivery_price
                     ).toFixed(2)
                 });
             }).catch(() => {
@@ -68,8 +66,8 @@ export const PublicPriceCalculator = ({ allRoutesData, routePairs = [], redirect
     }));
 
     const options = [
-        { field: 'collection_option', label: 'Pickup from address', icon: 'bi-house-up' },
-        { field: 'delivery_option',   label: 'Deliver to address',   icon: 'bi-house-down' },
+        { field: 'collection_option', label: 'Pickup from address', icon: 'bi-house-door' },
+        { field: 'delivery_option',   label: 'Deliver to address',   icon: 'bi-truck' },
         { field: 'packaging',         label: 'Packaging service',    icon: 'bi-box-seam' },
     ];
 
@@ -139,6 +137,20 @@ export const PublicPriceCalculator = ({ allRoutesData, routePairs = [], redirect
                         </select>
                     </div>
                 </div>
+
+                {calculatePricesData.source_country_code === 'GE' && calculatePricesData.destination_country_code === 'UK' && (
+                    <div className="gc-alert gc-alert--info" style={{ marginBottom: "1rem" }}>
+                        <i className="bi bi-info-circle me-2" aria-hidden="true"></i>
+                        These prices apply to deliveries within London only.
+                    </div>
+                )}
+
+                {calculatePricesData.source_country_code === 'GE' && calculatePricesData.destination_country_code === 'IE' && (
+                    <div className="gc-alert gc-alert--info" style={{ marginBottom: "1rem" }}>
+                        <i className="bi bi-info-circle me-2" aria-hidden="true"></i>
+                        These prices apply to deliveries within Dublin only.
+                    </div>
+                )}
 
                 {/* Weight */}
                 <div className="gc-calc__weight-row">

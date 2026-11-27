@@ -4,6 +4,8 @@ import { AuthContext } from "context";
 import countryListAllIsoData from "utils/CountryList";
 import getCustomerAddressSuggestions from "requests/getCustomerAddressSuggestions";
 import getParcelPrice from "requests/getPArcelPrices";
+import checkTrackingNumberAvailable from "requests/checkTrackingNumberAvailable";
+import suggestNextTrackingNumber from "requests/suggestNextTrackingNumber";
 import useRequest from "../../hooks/useRequest";
 import { toast } from "react-toastify";
 import BarcodeScannerComponent from "react-qr-barcode-scanner";
@@ -76,6 +78,8 @@ const PickupForm = () => {
   const [barCode, setBarCode] = useState(null);
   const [gettingCargoPrices, setGettingCargoPrices] = useState(false);
   const [getTrackingHistory] = useRequest(getPublicParcelByTrackingNumber);
+  const [checkTrackingNumberAvailableReq] = useRequest(checkTrackingNumberAvailable);
+  const [suggestNextTrackingNumberReq] = useRequest(suggestNextTrackingNumber);
   const [extraChargeObj, setExtraChargeObj] = useState({
     "amount": "",
     "note": ""
@@ -145,6 +149,19 @@ const PickupForm = () => {
     setParcel({ ...parcel, tracking_number: barCode });
     setBarcodeScanner(false);
   }, [barCode]);
+
+  useEffect(() => {
+    if (!startPickup || changing) return;
+    suggestNextTrackingNumberReq({
+      source_country_code: parcel.sender.country_code,
+      destination_country_code: parcel.receiver.country_code,
+    }).then((response) => {
+      const suggestion = response?.data?.suggested_tracking_number;
+      if (suggestion) {
+        setParcel((prev) => ({ ...prev, tracking_number: suggestion }));
+      }
+    });
+  }, [startPickup, changing, parcel.sender.country_code, parcel.receiver.country_code]);
 
   useEffect(() => {
     console.log(routes);
@@ -259,25 +276,19 @@ const PickupForm = () => {
   };
 
   function checkIfTrackingNumberIsFree() {
-
-    fetch(process.env.REACT_APP_API + "/cargo/track", {
-      method: 'POST',
-      headers: {
-        // 'Authorization': 'Beared ' + accessToken,
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ tracking_number: parcel.tracking_number })
-    })
-      .then(response => response.json())
-      .then(data => {
-        if (data.error === false) {
+    setAddingParcel(true);
+    checkTrackingNumberAvailableReq({ tracking_number: parcel.tracking_number })
+      .then((response) => {
+        if (response?.data?.available === false) {
           toast.error('this tracking number already used. please use another one.', toastOptions);
+          setAddingParcel(false);
         } else {
           AddParcelTo();
         }
       })
-      .catch(error => {
+      .catch(() => {
+        toast.error('Could not verify tracking number. Please try again.', toastOptions);
+        setAddingParcel(false);
       });
   };
   const AddParcelTo = () => {

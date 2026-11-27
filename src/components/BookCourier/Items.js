@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import { useRequest } from "hooks";
 import { useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
 import ReceiverAddressModal from "./ReceiverAddressModal";
 import ItemDetailsModal from "./ItemDetailsModal";
 import getRoutes from "requests/getRoutes";
@@ -12,18 +11,17 @@ import { toast } from "react-toastify";
 
 const toastOptions = { position: toast.POSITION.TOP_RIGHT, autoClose: 5000 };
 
-const Items = ({
+const Items = forwardRef(({
   colors,
   book,
   setBook,
   bookItemObj,
-  proceedNextFieldSet,
   addressReceivers,
   setReceiversStart,
   receiversStart,
   addressReceiversLoading,
   setReceiversCountryCode,
-}) => {
+}, ref) => {
   const { destinationCountry } = useParams();
   const [showReceiverModal, setShowReceiverModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -32,7 +30,6 @@ const Items = ({
   const [filteredCountryList, setFilteredCountryList] = useState([]);
   const [activeItemId, setActiveItemId] = useState(null);
   const [itemObj, setItemObj] = useState(null);
-  const { handleSubmit } = useForm();
 
   useEffect(() => {
     getRoutesData().then((response) => {
@@ -97,6 +94,7 @@ const Items = ({
     const obj = JSON.parse(JSON.stringify(bookItemObj));
     obj.item.id = book.items.length + 1;
     obj.address.country_code = destinationCountry;
+    obj._key = `item-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     setBook({ ...book, items: [...book.items, obj] });
   };
 
@@ -107,20 +105,22 @@ const Items = ({
     setBook({ ...book, items: filtered });
   };
 
-  const handleNext = () => {
+  const validate = () => {
     if (book.items.length === 0) {
       toast.error("Please add at least one item.", toastOptions);
-      return;
+      return false;
     }
     const invalid = book.items.find(
       (item) => item.item.weight === 0 || item.address.line_1 === ""
     );
     if (invalid) {
       toast.error("Please fill in all item details (address + weight).", toastOptions);
-      return;
+      return false;
     }
-    proceedNextFieldSet();
+    return true;
   };
+
+  useImperativeHandle(ref, () => ({ validate }));
 
   return (
     <div className="gc-book-step-panel">
@@ -164,7 +164,7 @@ const Items = ({
                 (it) => it.item?.id === bk.item.id && it.item.weight !== 0
               );
               return (
-                <tr key={i}>
+                <tr key={bk._key || `item-idx-${bk.item.id}`}>
                   <td>
                     <span className="gc-book-item-dot" style={{ background: color }}>
                       {bk.item.id}
@@ -254,12 +254,6 @@ const Items = ({
         </table>
       </div>
 
-      <div className="gc-book-step-panel__footer">
-        <button type="button" className="gc-btn gc-btn--primary" onClick={handleNext}>
-          Next <i className="bi bi-arrow-right-short" aria-hidden="true"></i>
-        </button>
-      </div>
-
       <ReceiverAddressModal
         book={book}
         activeItemId={activeItemId}
@@ -291,6 +285,6 @@ const Items = ({
       />
     </div>
   );
-};
+});
 
 export default Items;

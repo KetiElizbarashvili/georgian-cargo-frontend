@@ -481,7 +481,7 @@ body {
 
 /* Pulsing halo around each marker */
 .gc-globe-marker__halo {
-  fill: rgba(28, 163, 221, 0.18);
+  fill-opacity: 0.28;
   animation: gc-halo-pulse 2.4s ease-in-out infinite;
 }
 
@@ -562,6 +562,8 @@ body {
   box-shadow: 0 4px 24px rgba(28, 163, 221, 0.14), 0 1px 4px rgba(0,0,0,0.06);
   overflow: hidden;
   max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
   border: 1.5px solid rgba(28, 163, 221, 0.18);
 }
 
@@ -3195,6 +3197,7 @@ code {
   flex-direction: column;
   width: 100%;
   max-width: 440px;
+  max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
   background: #fff;
   border-radius: 20px;
@@ -3207,6 +3210,10 @@ code {
 
 .gc-auth-modal__panel--register {
   max-width: 500px;
+}
+
+.gc-auth-modal__panel--booking {
+  max-width: 760px;
 }
 
 @keyframes gc-auth-slide-up {
@@ -3269,8 +3276,10 @@ code {
   }
 
   .gc-auth-modal__panel,
-  .gc-auth-modal__panel--register {
+  .gc-auth-modal__panel--register,
+  .gc-auth-modal__panel--booking {
     max-width: 100%;
+    max-height: 92vh;
     max-height: 92dvh;
     border-radius: 20px 20px 0 0;
     animation: gc-auth-slide-up-mobile 0.28s cubic-bezier(0.34, 1.2, 0.64, 1);
@@ -3363,7 +3372,7 @@ code {
   width: 100%;
 }
 
-.gc-auth-form__phone-wrap .react-tel-input .form-control {
+.gc-auth-form__phone-wrap.react-tel-input .form-control {
   width: 100% !important;
   height: auto !important;
   border: 1px solid #dbeafe !important;
@@ -3374,14 +3383,21 @@ code {
   background: #fff !important;
 }
 
-.gc-auth-form__phone-wrap .react-tel-input .form-control:focus {
+.gc-auth-form__phone-wrap.react-tel-input .form-control:focus {
   border-color: #1CA3DD !important;
   box-shadow: 0 0 0 3px rgba(28, 163, 221, 0.15) !important;
 }
 
-.gc-auth-form__phone-wrap .react-tel-input .flag-dropdown {
+.gc-auth-form__phone-wrap.react-tel-input .flag-dropdown {
   border: none !important;
   background: transparent !important;
+  border-radius: 10px 0 0 10px !important;
+  height: auto !important;
+  top: 1px !important;
+  bottom: 1px !important;
+}
+
+.gc-auth-form__phone-wrap.react-tel-input .selected-flag {
   border-radius: 10px 0 0 10px !important;
 }
 
@@ -3794,8 +3810,14 @@ code {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  object-fit: cover;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
 }
 
 .gc-dashboard-nav__profile-info {
@@ -4369,84 +4391,11 @@ code {
   text-decoration: none;
 }
 
-/* ── Generic modal ── */
-.gc-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1050;
-  padding: 1rem;
-}
-
-.gc-modal {
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
-  width: 100%;
-  max-width: 500px;
-  display: flex;
-  flex-direction: column;
-}
-
-.gc-modal--lg {
-  max-width: 760px;
-}
-
-.gc-modal__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.gc-modal__title {
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: #0f172a;
-  margin: 0;
-}
-
-.gc-modal__close {
-  background: #f1f5f9;
-  border: none;
-  border-radius: 8px;
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #64748b;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background 0.12s;
-  flex-shrink: 0;
-}
-
-.gc-modal__close:hover {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.gc-modal__body {
-  padding: 1.5rem;
-  overflow-y: auto;
-}
-
-.gc-modal__footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid #f1f5f9;
-}
-
 /* ── Alert / banner ── */
 .gc-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
   padding: 0.75rem 1rem;
   border-radius: 10px;
   font-size: 0.88rem;
@@ -4470,6 +4419,39 @@ code {
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
   color: #166534;
+}
+
+.gc-alert--info {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+}
+
+.gc-alert > i:first-child {
+  flex-shrink: 0;
+}
+
+.gc-alert__dismiss {
+  flex-shrink: 0;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.gc-alert__dismiss:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.06);
 }
 
 /* ── Tables ── */
@@ -5291,6 +5273,92 @@ code {
   font-size: 0.9375rem;
 }
 
+/* Booking modal — compact merged form (see BookCourier.js) */
+.gc-book-modal__brand {
+  text-align: center;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.gc-book-modal__eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1ca3dd;
+  margin: 0 0 0.2rem;
+}
+
+.gc-book-modal__title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.gc-book-modal__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2rem 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.gc-book-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.gc-book-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.gc-book-modal__submit {
+  width: 100%;
+}
+
+/* Compact, stacked sections instead of full-page step cards */
+.gc-book-modal .gc-book-step-panel {
+  padding: 0 0 1.1rem;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.gc-book-modal .gc-book-step-panel:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.gc-book-modal .gc-book-step-panel__header { margin-bottom: 0.85rem; }
+.gc-book-modal .gc-book-step-panel__title { font-size: 1rem; }
+.gc-book-modal .gc-book-step-panel__hint { font-size: 0.8125rem; }
+
+.gc-book-modal .gc-book-address-card { padding: 1rem; }
+.gc-book-modal .gc-book-service-opt { padding: 0.85rem 0.75rem; }
+.gc-book-modal .gc-book-service-opt i { font-size: 1.35rem; }
+
+/* Compact field sizing, scoped so unrelated .gc-form usages (e.g. ClientFeedbackForm) are unaffected */
+.gc-book-modal .gc-form { gap: 0.85rem; }
+.gc-book-modal .gc-form__input,
+.gc-book-modal .gc-form__select {
+  padding: 0.55rem 0.8rem;
+  font-size: 0.88rem;
+}
+.gc-book-modal .gc-form__label { font-size: 0.78rem; }
+.gc-book-modal .gc-book-checkbox__label { font-size: 0.85rem; }
+
 /* Step pills nav */
 .gc-book-steps {
   display: flex;
@@ -5630,6 +5698,7 @@ code {
   box-shadow: 0 20px 60px rgba(0,0,0,.18);
   width: 100%; max-width: 500px;
   display: flex; flex-direction: column;
+  max-height: 90vh;
   max-height: 90dvh;
   overflow: hidden;
   animation: gc-auth-slide-up 0.22s cubic-bezier(.16,1,.3,1);

@@ -1,3 +1,4 @@
+import React from "react";
 import { flagEmoji } from "../../utils/FlagEmoji";
 import moment from "moment";
 
@@ -9,17 +10,17 @@ const Check = ({ val }) =>
   );
 
 const bookStatus = (book) => {
-  if (book.finished === 1 && book.courier_phone !== null) return { label: "Finished", cls: "gc-badge--success" };
-  if (book.finished === 1 && book.courier_phone === null) return { label: "Cancelled", cls: "gc-badge--danger" };
+  if (book.finished === 1 && book.canceled_at === null) return { label: "Finished", cls: "gc-badge--success" };
+  if (book.canceled_at !== null) return { label: "Cancelled", cls: "gc-badge--danger" };
   if (book.finished === 0 && book.courier_phone !== null) return { label: "Handled", cls: "gc-badge--info" };
   return { label: "Pending", cls: "gc-badge--neutral" };
 };
 
-const BookDetails = ({
+const BookDetails = React.memo(function BookDetails({
   activeBookingDetails,
   closeBookingDetailsModal,
   showBookingDetailsModal,
-}) => {
+}) {
   if (!showBookingDetailsModal || !activeBookingDetails) return null;
 
   const status = bookStatus(activeBookingDetails);
@@ -148,6 +149,6 @@ const BookDetails = ({
       </div>
     </div>
   );
-};
+});
 
 export default BookDetails;

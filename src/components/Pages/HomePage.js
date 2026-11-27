@@ -210,11 +210,8 @@ const Hero = () => {
       toast.error("To book please log out from staff account.");
       return;
     }
-    if (auth?.isLoggedIn) {
-      window.location.href = "/book-a-courier/" + (auth?.sourceCountry?.toUpperCase()) + '/' + destinationCountry;
-    } else {
-      window.location.href = "/book-a-courier/" + (sourceCountry) + '/' + destinationCountry;
-    }
+    const from = auth?.isLoggedIn ? auth?.sourceCountry?.toUpperCase() : sourceCountry;
+    history.push(`${history.location.pathname}/book-a-courier/${from}/${destinationCountry}`);
   };
 
 
@@ -341,11 +338,11 @@ const Hero = () => {
     if (!earthNode) return;
 
     const locations = [
-      { lat: 59.3293, lon: 18.0686, countryCode: "SE", flag: "🇸🇪", label: "Sweden" },
-      { lat: 53.3498, lon: -6.2603, countryCode: "IE", flag: "🇮🇪", label: "Ireland" },
-      { lat: 51.5072, lon: -0.1276, countryCode: "GB", flag: "🇬🇧", label: "UK" },
-      { lat: 40.1872, lon: 44.5152, countryCode: "AM", flag: "🇦🇲", label: "Armenia" },
-      { lat: 41.6938, lon: 44.8015, countryCode: "GE", flag: "🇬🇪", label: "Georgia" },
+      { lat: 59.3293, lon: 18.0686, countryCode: "SE", flag: "🇸🇪", label: "Sweden", color: "#1CA3DD" },
+      { lat: 53.3498, lon: -6.2603, countryCode: "IE", flag: "🇮🇪", label: "Ireland", color: "#22c55e" },
+      { lat: 51.5072, lon: -0.1276, countryCode: "GB", flag: "🇬🇧", label: "UK", color: "#e91e8c" },
+      { lat: 40.1872, lon: 44.5152, countryCode: "AM", flag: "🇦🇲", label: "Armenia", color: "#f59e0b" },
+      { lat: 41.6938, lon: 44.8015, countryCode: "GE", flag: "🇬🇪", label: "Georgia", color: "#8b5cf6" },
     ];
 
     // Use a stable viewBox so the SVG scales with CSS without JS resize logic.
@@ -443,10 +440,17 @@ const Hero = () => {
       .data(locations).enter()
       .append("g").attr("class", "gc-globe-marker");
 
-    // Pulse halo
-    markerNodes.append("circle").attr("class", "gc-globe-marker__halo").attr("r", markerR + 4);
-    // White background disk so emoji shows on any globe color
-    markerNodes.append("circle").attr("r", markerR).attr("fill", "#fff").attr("stroke", "#dbeafe").attr("stroke-width", 1.2);
+    // Pulse halo — colored per location so each destination reads distinctly
+    markerNodes.append("circle")
+      .attr("class", "gc-globe-marker__halo")
+      .attr("r", markerR + 4)
+      .attr("fill", d => d.color);
+    // White background disk so emoji shows on any globe color, ringed in the location's color
+    markerNodes.append("circle")
+      .attr("r", markerR)
+      .attr("fill", "#fff")
+      .attr("stroke", d => d.color)
+      .attr("stroke-width", 2);
     // Emoji flag — always renders
     markerNodes.append("text")
       .attr("class", "gc-globe-marker__emoji")
@@ -574,7 +578,7 @@ const Hero = () => {
                         className="gc-booking-bar__select"
                         aria-label="Source country"
                       >
-                        {Object.getOwnPropertyNames(Steps).map((st) => (
+                        {Steps.map((st) => (
                           <option key={st} value={st.toUpperCase()}>
                             {windowWidth < 400
                               ? countryListAllIsoData.find(x => x.value === st.toUpperCase()).value

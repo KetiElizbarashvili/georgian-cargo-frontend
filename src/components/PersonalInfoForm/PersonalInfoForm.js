@@ -129,7 +129,7 @@ const PersonalInfoForm = () => {
             </div>
           )}
 
-          <form className="gc-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(updateProfile)(); }}>
+          <form className="gc-form" autoComplete="off" onSubmit={(e) => { e.preventDefault(); handleSubmit(updateProfile)(); }}>
             <div className="gc-form__field">
               <label className="gc-form__label" htmlFor="pi-name">Full name</label>
               <input
@@ -141,8 +141,8 @@ const PersonalInfoForm = () => {
                 {...register("name", {
                   required: "This field is required",
                   maxLength: { value: 255, message: "Maximum 255 characters" },
+                  onChange: (e) => onFieldChange("name", e.target.value),
                 })}
-                onChange={(e) => onFieldChange("name", e.target.value)}
               />
               {errors.name && <p className="gc-form__error">{errors.name.message}</p>}
             </div>
@@ -170,8 +170,8 @@ const PersonalInfoForm = () => {
                   required: "This field is required",
                   minLength: { value: 3, message: "Minimum 3 characters" },
                   maxLength: { value: 7, message: "Maximum 7 characters" },
+                  onChange: (e) => onFieldChange("username", e.target.value),
                 })}
-                onChange={(e) => onFieldChange("username", e.target.value)}
               />
               {errors.username && <p className="gc-form__error">{errors.username.message}</p>}
             </div>

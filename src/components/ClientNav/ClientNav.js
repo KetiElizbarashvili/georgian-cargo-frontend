@@ -2,7 +2,6 @@ import React, { useContext } from "react";
 import ClientNavMenu from "components/clientNavMenu/ClientNavMenu";
 import { AuthContext } from "context";
 import { useHistory } from "react-router-dom";
-import md5 from "md5";
 import { toast } from "react-toastify";
 
 const toastOptions = {
@@ -29,22 +28,12 @@ const ClientNav = ({ user }) => {
     }
   };
 
-  const avatarUrl = auth?.staff?.email
-    ? `https://www.gravatar.com/avatar/${md5(auth.staff.email)}?d=mp`
-    : null;
+  const initial = (auth.staff?.username?.[0] || auth.staff?.email?.[0] || "?").toUpperCase();
 
   return (
     <nav className="gc-dashboard-nav">
       <div className="gc-dashboard-nav__profile">
-        {avatarUrl && (
-          <img
-            className="gc-dashboard-nav__avatar"
-            src={avatarUrl}
-            alt={auth.staff?.username || "User"}
-            width="48"
-            height="48"
-          />
-        )}
+        <div className="gc-dashboard-nav__avatar" aria-hidden="true">{initial}</div>
         <div className="gc-dashboard-nav__profile-info">
           <span className="gc-dashboard-nav__name">{auth.staff?.username || ""}</span>
           <span className="gc-dashboard-nav__email">{auth.staff?.email}</span>

@@ -1,4 +1,4 @@
-import { HomePage, LoginModal, NotFoundPage, RegisterModal } from "components/Pages";
+import { HomePage, LoginModal, NotFoundPage, RegisterModal, ForgotPasswordModal, BookCourierModal } from "components/Pages";
 import { ClientNavbar } from "components/Navbar";
 import React, { useEffect, lazy, Suspense } from "react";
 import { Redirect, Route, Switch, useLocation } from "react-router-dom";
@@ -12,12 +12,10 @@ const PrivateCargoCart    = lazy(() => import("components/PrivateCargoCart/Priva
 const ClientPersonalInfo  = lazy(() => import("components/ClientPersonalInfo/ClientPersonalInfo"));
 const RegistrationSucess  = lazy(() => import("../components/Pages/RegistrationSucess.js"));
 const ResetPasswordModal  = lazy(() => import("components/Pages/ResetPasswordModal"));
-const ForgotPasswordForm  = lazy(() => import("components/ForgotPasswordForm/ForgotPasswordForm"));
 const ClientPayments      = lazy(() => import("components/PrivateCustomerPayments/PrivateCustomerPayments"));
 const ClientAddress       = lazy(() => import("components/ClientAddress/ClientAddress"));
 const ContactUs           = lazy(() => import("components/ContactUs/ContactUs"));
 const About               = lazy(() => import("components/About/About"));
-const BookCourier         = lazy(() => import("components/BookCourier/BookCourier"));
 const BookPage            = lazy(() => import("components/Pages/BookPage"));
 const TrackPage           = lazy(() => import("components/Pages/TrackPage"));
 const ClientBookings      = lazy(() => import("components/ClientBookings/ClientBookings"));
@@ -44,6 +42,8 @@ const ClientRoutes = () => {
 
       <Route path="(.+)/login" component={LoginModal} />
       <Route path="(.+)/register" component={RegisterModal} />
+      <Route path="(.+)/forgot-password" component={ForgotPasswordModal} />
+      <Route path="(.+)/book-a-courier/:sourcecountry/:destinationCountry" component={BookCourierModal} />
 
       <Suspense fallback={<div className="gc-page-loading"><span className="gc-page-loading__spinner"></span></div>}>
       <Switch>
@@ -55,7 +55,6 @@ const ClientRoutes = () => {
         <Route path="/track/:trackingNumber" component={TrackPage} />
         <Route path="/track" component={TrackPage} />
         <Route path="/privacy-policy" component={PrivacyPolicy} />
-        <Route path="/forgot-password" component={ForgotPasswordForm} />
         <Route path="/dashboard/cargos" children={<ClientProtectedRoute component={PrivateCargoTable} />} />
         <Route path="/dashboard/cart" children={<ClientProtectedRoute component={PrivateCargoCart} />} />
         <Route path="/dashboard/personal-info" children={<ClientProtectedRoute component={ClientPersonalInfo} />} />
@@ -64,10 +63,8 @@ const ClientRoutes = () => {
         <Route path="/dashboard/payments" children={<ClientProtectedRoute component={ClientPayments} />} />
         <Route path="/dashboard/address" children={<ClientProtectedRoute component={ClientAddress} />} />
         <Route path="/dashboard/loyalty" children={<ClientProtectedRoute component={Loyalty} />} />
-        <Route path="/book-a-courier/:sourcecountry/:destinationCountry" component={BookCourier} />
         <Route path="/dashboard/bookings" children={<ClientProtectedRoute component={ClientBookings} />} />
         <Route path="/verify/customer/:token" component={VerifyCustomer} />
-        {/* <Route path="(.+)/index.html" component={ForgotPasswordForm} /> */}
         {/* <Route exact path="(.+)/index.html">
           <Redirect to="/reports/index.html" />
         </Route> */}

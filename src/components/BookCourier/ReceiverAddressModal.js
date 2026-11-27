@@ -87,7 +87,7 @@ const ReceiverAddressModal = ({
         </div>
 
         <div className="gc-modal__body">
-          <form className="gc-form" onSubmit={(e) => e.preventDefault()}>
+          <form className="gc-form" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <div className="gc-form__field">
               <label className="gc-form__label" htmlFor="rec-country">Destination country</label>
               <Controller
@@ -123,6 +123,7 @@ const ReceiverAddressModal = ({
                   id: "rec-name",
                   placeholder: "Receiver full name",
                   value: itemObj?.address.name || "",
+                  autoComplete: "off",
                   onChange: (_, { newValue }) => {
                     setValue("name", newValue);
                     onTodoChange("address.name", newValue);
@@ -140,7 +141,7 @@ const ReceiverAddressModal = ({
                 inputClass={"gc-auth-form__phone" + (errors.phone ? " gc-form__input--error" : "")}
                 containerClass="gc-auth-form__phone-wrap"
                 value={itemObj?.address.phone || ""}
-                inputProps={{ id: "rec-phone", name: "phone" }}
+                inputProps={{ id: "rec-phone", name: "phone", autoComplete: "off" }}
                 {...register("phone", { required: "Required" })}
                 onChange={(v) => { onTodoChange("address.phone", v); setValue("phone", v); }}
               />
@@ -155,6 +156,7 @@ const ReceiverAddressModal = ({
                 className={"gc-form__input" + (errors.email ? " gc-form__input--error" : "")}
                 placeholder="receiver@example.com"
                 value={itemObj?.address.email || ""}
+                autoComplete="off"
                 {...register("email", { pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Invalid email" } })}
                 onChange={(e) => { onTodoChange("address.email", e.target.value); setValue("email", e.target.value); }}
               />
@@ -174,6 +176,7 @@ const ReceiverAddressModal = ({
                   className={"gc-form__input" + (errors[`address_${key}`] ? " gc-form__input--error" : "")}
                   placeholder={placeholder}
                   value={itemObj?.address[key] || ""}
+                  autoComplete="off"
                   {...register(`address_${key}`, required ? { required: "Required" } : {})}
                   onChange={(e) => { onTodoChange(`address.${key}`, e.target.value); setValue(`address_${key}`, e.target.value); }}
                 />

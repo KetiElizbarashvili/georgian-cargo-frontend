@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useForm, Controller } from "react-hook-form";
+import { useFormContext, Controller } from "react-hook-form";
 import countryListAllIsoData from "utils/CountryList";
 import getRoutes from "requests/getRoutes";
 import { useRequest } from "hooks";
@@ -10,19 +10,14 @@ import { flagEmoji } from "utils/FlagEmoji";
 
 const SourceFieldSet = ({
   book,
-  proceedNextFieldSet,
-  proceedPrevFieldSet,
-  componentName,
   updateBook,
   setBook,
   setCheckedAddress,
   checkedAddress,
   openEditAddressModal,
-  steps,
 }) => {
-  const { register, control, handleSubmit, formState: { errors } } = useForm();
+  const { register, control, formState: { errors } } = useFormContext();
   const [filteredCountryList, setFilteredCountryList] = useState([]);
-  const [addressError, setAddressError] = useState(null);
   const [getRoutesData] = useRequest(getRoutes);
   const { auth } = useContext(AuthContext);
 
@@ -50,19 +45,6 @@ const SourceFieldSet = ({
         [index]: value,
       },
     }));
-  };
-
-  const handleAddress = () => {
-    setAddressError(null);
-    if (checkedAddress === "default") {
-      if (book.source_address !== null && book.source_address?.address_line_1 !== "") {
-        proceedNextFieldSet();
-      } else {
-        setAddressError("Please create or enter an address for this country.");
-      }
-    } else {
-      handleSubmit(proceedNextFieldSet)();
-    }
   };
 
   const flagSrc = `https://flagcdn.com/w80/${
@@ -134,9 +116,28 @@ const SourceFieldSet = ({
         </div>
       )}
 
+      {/* Hidden validation gate for the "saved address" mode — nothing else to register there,
+          but the overall submit still needs to fail if no saved address exists. Always mounted
+          (not just in "default" mode) so react-hook-form's register lifecycle stays simple; the
+          validator itself short-circuits to valid whenever the "custom" tab is active. */}
+      <input
+        type="hidden"
+        {...register("source_address_ok", {
+          validate: () =>
+            checkedAddress !== "default" ||
+            (book.source_address && book.source_address.address_line_1 !== "") ||
+            "Please create or enter an address for this country.",
+        })}
+      />
+      {errors.source_address_ok && (
+        <div className="gc-alert gc-alert--warning" style={{ marginTop: "0.75rem" }}>
+          {errors.source_address_ok.message}
+        </div>
+      )}
+
       {/* Custom address form */}
       {checkedAddress === "custom" && (
-        <form className="gc-form" onSubmit={(e) => e.preventDefault()}>
+        <div className="gc-form">
           <div className="gc-form__field">
             <label className="gc-form__label">Country</label>
             <Controller
@@ -172,26 +173,14 @@ const SourceFieldSet = ({
                 className={"gc-form__input" + (errors[id] ? " gc-form__input--error" : "")}
                 placeholder={placeholder}
                 value={book.address_obj[id] || ""}
-                {...register(id, rules)}
-                onChange={(e) => onTodoChange(id, e.target.value)}
+                autoComplete="off"
+                {...register(id, { ...rules, onChange: (e) => onTodoChange(id, e.target.value) })}
               />
               {errors[id] && <span className="gc-form__error">{errors[id].message}</span>}
             </div>
           ))}
-        </form>
-      )}
-
-      {addressError && (
-        <div className="gc-alert gc-alert--warning" style={{ marginTop: "0.75rem" }}>
-          {addressError}
         </div>
       )}
-
-      <div className="gc-book-step-panel__footer">
-        <button type="button" className="gc-btn gc-btn--primary" onClick={handleAddress}>
-          Next <i className="bi bi-arrow-right-short" aria-hidden="true"></i>
-        </button>
-      </div>
     </div>
   );
 };

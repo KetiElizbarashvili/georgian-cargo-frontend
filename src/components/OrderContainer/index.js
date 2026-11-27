@@ -124,8 +124,7 @@ const OrderContainer = ({ setShowOrderContainerForm, showOrderContainerForm }) =
                 <input type="text" id="oc-fname"
                   className={"gc-form__input" + (errors.firstName ? " gc-form__input--error" : "")}
                   placeholder="First name" value={contactObj.firstName}
-                  {...register("firstName", { required: "Required", maxLength: { value: 25, message: "Max 25" } })}
-                  onChange={(e) => setContactObj((p) => ({ ...p, firstName: e.target.value }))}
+                  {...register("firstName", { required: "Required", maxLength: { value: 25, message: "Max 25" }, onChange: (e) => setContactObj((p) => ({ ...p, firstName: e.target.value })) })}
                 />
                 {errors.firstName && <span className="gc-form__error">{errors.firstName.message}</span>}
               </div>
@@ -135,8 +134,7 @@ const OrderContainer = ({ setShowOrderContainerForm, showOrderContainerForm }) =
                 <input type="text" id="oc-lname"
                   className="gc-form__input"
                   placeholder="Last name" value={contactObj.lastName}
-                  {...register("lastName", { maxLength: { value: 25, message: "Max 25" } })}
-                  onChange={(e) => setContactObj((p) => ({ ...p, lastName: e.target.value }))}
+                  {...register("lastName", { maxLength: { value: 25, message: "Max 25" }, onChange: (e) => setContactObj((p) => ({ ...p, lastName: e.target.value })) })}
                 />
               </div>
             </div>
@@ -150,8 +148,8 @@ const OrderContainer = ({ setShowOrderContainerForm, showOrderContainerForm }) =
                   {...register("email", {
                     required: "Required",
                     pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Invalid email" },
+                    onChange: (e) => setContactObj((p) => ({ ...p, email: e.target.value })),
                   })}
-                  onChange={(e) => setContactObj((p) => ({ ...p, email: e.target.value }))}
                 />
                 {errors.email && <span className="gc-form__error">{errors.email.message}</span>}
               </div>
@@ -174,8 +172,7 @@ const OrderContainer = ({ setShowOrderContainerForm, showOrderContainerForm }) =
               <textarea id="oc-details" rows={4}
                 className={"gc-form__input gc-form__textarea" + (errors.body ? " gc-form__input--error" : "")}
                 placeholder="Tell us about your container order…" value={contactObj.body}
-                {...register("body", { required: "Required", maxLength: { value: 999, message: "Max 999 chars" } })}
-                onChange={(e) => setContactObj((p) => ({ ...p, body: e.target.value }))}
+                {...register("body", { required: "Required", maxLength: { value: 999, message: "Max 999 chars" }, onChange: (e) => setContactObj((p) => ({ ...p, body: e.target.value })) })}
               />
               {errors.body && <span className="gc-form__error">{errors.body.message}</span>}
             </div>
