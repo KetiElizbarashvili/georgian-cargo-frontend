@@ -56,13 +56,17 @@ export function useBookingRoutes() {
     });
   }, []);
 
-  const redirectToBooking = () => {
+  // override = { from, to, weight } from the price calculator; a click event is ignored
+  const redirectToBooking = (arg) => {
+    const override = arg && arg.nativeEvent === undefined ? arg : null;
     if (auth?.accountType === "ADMIN") {
       toast.error("To book please log out from staff account.", toastOptions);
       return;
     }
-    const from = auth?.isLoggedIn ? (auth?.sourceCountry?.toUpperCase() || sourceCountry) : sourceCountry;
-    history.push(`${history.location.pathname}/book-a-courier/${from}/${destinationCountry}`);
+    const from = override?.from || (auth?.isLoggedIn ? (auth?.sourceCountry?.toUpperCase() || sourceCountry) : sourceCountry);
+    const to = override?.to || destinationCountry;
+    const weight = parseFloat(override?.weight) > 0 ? `?weight=${parseFloat(override.weight)}` : "";
+    history.push(`${history.location.pathname.replace(/\/$/, "")}/book-a-courier/${from}/${to}${weight}`);
   };
 
   const validDestinations = routePairs.length > 0

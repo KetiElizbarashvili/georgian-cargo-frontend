@@ -192,7 +192,15 @@ export const PublicPriceCalculator = ({ allRoutesData, routePairs = [], redirect
                 </p>
 
                 {/* CTA */}
-                <button className="gc-calc__cta" type="button" onClick={redirectToBooking}>
+                <button
+                    className="gc-calc__cta"
+                    type="button"
+                    onClick={() => redirectToBooking({
+                        from: calculatePricesData.source_country_code,
+                        to: calculatePricesData.destination_country_code,
+                        weight: calculatePricesData.weight,
+                    })}
+                >
                     Book Now <i className="bi bi-arrow-right ms-1"></i>
                 </button>
             </div>

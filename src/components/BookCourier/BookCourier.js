@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext, useRef } from "react";
 import clientAddress from "requests/clientAddress";
 import { useRequest } from "hooks";
 import { Spinner } from "react-bootstrap";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import saveBooking from "requests/saveBooking";
 import { toast } from "react-toastify";
 import { history } from "components/History";
@@ -20,6 +20,7 @@ import Items from "./Items";
 import clientReceivers from "requests/clientReceivers";
 import parsePhoneNumber from "libphonenumber-js";
 import savePublicBooking from "requests/savePublicBooking";
+import getRoutePairs from "requests/getRoutePairs";
 
 const toastOptions = {
   position: toast.POSITION.TOP_RIGHT,
@@ -46,8 +47,18 @@ const bookItemObj = {
   insurance: 0,
 };
 
-const BookCourier = () => {
+const countryName = (code) =>
+  countryListAllIsoData.find((c) => c.value === code?.toUpperCase())?.label || code;
+
+const BookCourier = ({ onSuccess }) => {
   const { sourcecountry, destinationCountry } = useParams();
+  const location = useLocation();
+  // Weight entered in the price calculator ("Book Now" passes ?weight=)
+  const calcWeight = parseFloat(new URLSearchParams(location.search).get("weight")) || 0;
+  const [getRoutePairsData] = useRequest(getRoutePairs);
+  // "checking" | "ok" | "invalid" — the from/to pair must exist in /routes/pairs (e.g. no GE → GE)
+  const [routeStatus, setRouteStatus] = useState("checking");
+  const [validDestinations, setValidDestinations] = useState([]);
   // UK → GE is a simplified route: no per-shipment date/count/service or item
   // entry — those get collected later, so we submit with sensible defaults.
   const isSimplifiedRoute =
@@ -107,7 +118,9 @@ const BookCourier = () => {
             insurance: 0,
           },
         ]
-      : [],
+      : calcWeight > 0
+        ? [{ ...JSON.parse(JSON.stringify(bookItemObj)), item: { ...bookItemObj.item, id: 1, weight: calcWeight } }]
+        : [],
   });
 
   const [bookError, setBookError] = useState(null);
@@ -170,6 +183,7 @@ const BookCourier = () => {
         } else {
           setBookingSuccess(true);
           setBookingNextStepping(false);
+          if (onSuccess) onSuccess();
         }
       })
       .catch(() => {
@@ -255,6 +269,40 @@ const BookCourier = () => {
     }
   };
 
+  // Route validation: source and destination must be a real route pair.
+  useEffect(() => {
+    let cancelled = false;
+    const from = sourcecountry?.toUpperCase();
+    const to = destinationCountry?.toUpperCase();
+    setRouteStatus("checking");
+    getRoutePairsData()
+      .then((r) => {
+        if (cancelled) return;
+        const pairs = Array.isArray(r?.data?.pairs) ? r.data.pairs : [];
+        if (pairs.length === 0) return setRouteStatus("ok"); // can't verify, don't block
+        if (from !== to && pairs.some((p) => p.source_country_code === from && p.destination_country_code === to)) {
+          return setRouteStatus("ok");
+        }
+        const dests = pairs.filter((p) => p.source_country_code === from).map((p) => p.destination_country_code);
+        if (dests.length === 1) {
+          // Only one possible destination → correct the URL silently
+          const base = location.pathname.split("/book-a-courier/")[0];
+          history.replace(`${base}/book-a-courier/${from}/${dests[0]}${location.search}`);
+          return;
+        }
+        setValidDestinations(dests);
+        setRouteStatus("invalid");
+      })
+      .catch(() => !cancelled && setRouteStatus("ok"));
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourcecountry, destinationCountry]);
+
+  const chooseDestination = (dest) => {
+    const base = location.pathname.split("/book-a-courier/")[0];
+    history.replace(`${base}/book-a-courier/${sourcecountry.toUpperCase()}/${dest}${location.search}`);
+  };
+
   useEffect(() => {
     if (!Steps.includes(sourcecountry.toLowerCase())) {
       window.location.href = "/404";
@@ -272,14 +320,37 @@ const BookCourier = () => {
         </h2>
       </div>
 
-      {loading && (
+      {routeStatus === "invalid" && (
+        <div className="gc-book-step-panel" style={{ marginTop: "1rem" }}>
+          <div className="gc-book-step-panel__header">
+            <h3 className="gc-book-step-panel__title">Choose destination</h3>
+            <p className="gc-book-step-panel__hint">
+              {validDestinations.length > 0
+                ? <>Shipping from <strong>{countryName(sourcecountry)}</strong> to <strong>{countryName(destinationCountry)}</strong> is not available. Where are you sending to?</>
+                : <>We don't ship from <strong>{countryName(sourcecountry)}</strong> yet.</>}
+            </p>
+          </div>
+          {validDestinations.length > 0 && (
+            <div className="gc-book-service-opts">
+              {validDestinations.map((d) => (
+                <button key={d} type="button" className="gc-book-service-opt" onClick={() => chooseDestination(d)}>
+                  <i className="bi bi-geo-alt" aria-hidden="true"></i>
+                  <span>{countryName(sourcecountry)} → {countryName(d)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {routeStatus === "ok" && loading && (
         <div className="gc-book-modal__loading">
           <Spinner animation="border" size="sm" />
           <span>Preparing your booking…</span>
         </div>
       )}
 
-      {!loading && bookError && (
+      {routeStatus === "ok" && !loading && bookError && (
         <div className="gc-alert gc-alert--warning" style={{ marginTop: "1rem" }}>
           <i className="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
           {bookError}
@@ -323,7 +394,7 @@ const BookCourier = () => {
         </div>
       )}
 
-      {!loading && !bookError && !bookingSuccess && (
+      {routeStatus === "ok" && !loading && !bookError && !bookingSuccess && (
         <FormProvider {...formMethods}>
           <form className="gc-book-modal__form" autoComplete="off" onSubmit={formMethods.handleSubmit(onSubmit)}>
             <SourceFieldSet
