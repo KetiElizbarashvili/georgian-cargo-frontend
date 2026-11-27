@@ -1,6 +1,7 @@
 import { HomePage, LoginModal, NotFoundPage, RegisterModal, ForgotPasswordModal, BookCourierModal } from "components/Pages";
 import { ClientNavbar } from "components/Navbar";
-import React, { useEffect, lazy, Suspense } from "react";
+import React, { useEffect, useContext, lazy, Suspense } from "react";
+import { AuthContext } from "../context";
 import { Redirect, Route, Switch, useLocation } from "react-router-dom";
 import { ClientFooter } from "../components/Footer";
 import { useCookies } from "react-cookie";
@@ -28,6 +29,7 @@ const Loyalty             = lazy(() => import("components/Loyalty"));
 const ClientRoutes = () => {
   const [,, removeCookie] = useCookies(['parcelsCart']);
   const location = useLocation();
+  const { auth } = useContext(AuthContext);
 
   useEffect(() => {
     if (location.pathname === '/payment-success') {
@@ -65,6 +67,17 @@ const ClientRoutes = () => {
         <Route path="/dashboard/loyalty" children={<ClientProtectedRoute component={Loyalty} />} />
         <Route path="/dashboard/bookings" children={<ClientProtectedRoute component={ClientBookings} />} />
         <Route path="/verify/customer/:token" component={VerifyCustomer} />
+        {/* Old bare booking links (emails, bookmarks) → open the booking modal over the cabinet (logged in) or home page */}
+        <Route
+          exact
+          path="/book-a-courier/:sourcecountry/:destinationCountry"
+          render={({ match }) => (
+            <Redirect
+              replace
+              to={`${auth?.isLoggedIn ? "/dashboard/cargos" : "/home"}/book-a-courier/${match.params.sourcecountry}/${match.params.destinationCountry}`}
+            />
+          )}
+        />
         {/* <Route exact path="(.+)/index.html">
           <Redirect to="/reports/index.html" />
         </Route> */}

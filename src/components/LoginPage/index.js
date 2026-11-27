@@ -51,7 +51,8 @@ const LoginPage = () => {
       sourceCountry: response.data.staff.sourceCountry,
     });
     if (isBook) {
-      history.push(`/book-a-courier/${response.data.staff.sourceCountry}/GE`);
+      // Open the booking modal on top of the cabinet (bare /book-a-courier/... has no route)
+      history.push(`/dashboard/cargos/book-a-courier/${response.data.staff.sourceCountry}/GE`);
     } else {
       history.push("/dashboard/cargos");
     }

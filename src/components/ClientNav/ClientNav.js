@@ -24,7 +24,9 @@ const ClientNav = ({ user }) => {
     } else if (!auth?.staff?.phone || auth.staff.phone.toString().length < 5) {
       history.push("/dashboard/personal-info");
     } else {
-      window.location.href = `/book-a-courier/${auth.sourceCountry.toUpperCase()}/GE`;
+      // Booking opens as a modal on top of the current page (route "(.+)/book-a-courier/...")
+      const base = history.location.pathname.split("/book-a-courier/")[0].replace(/\/$/, "");
+      history.push(`${base}/book-a-courier/${auth.sourceCountry.toUpperCase()}/GE`);
     }
   };
 
